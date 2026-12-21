@@ -68,11 +68,31 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
 .ytrow{display:flex;gap:8px}
 .ytrow input{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:var(--ink);padding:0 12px;font:16px "Noto Sans KR",sans-serif}
 .ytrow button{min-height:48px;padding:0 18px;border-radius:12px;background:var(--lime);color:var(--deep);font-weight:900}
-#ytwrap{position:fixed;left:12px;bottom:12px;width:240px;height:200px;z-index:20;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.help .quick{background:#143c45;border-radius:12px;padding:12px 14px;margin:8px 0}
+.help .quick ol{margin:6px 0 0;padding-left:20px}
+.help .tip{opacity:.7;font-size:14px;margin:6px 0}
+.help details{border-top:1px solid #21535e}
+.help details:last-of-type{border-bottom:1px solid #21535e}
+.help summary{cursor:pointer;list-style:none;padding:13px 4px;font-weight:800;font-size:17px;color:var(--lime);display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.help summary::-webkit-details-marker{display:none}
+.help summary::after{content:"＋";color:#9cc3c4}
+.help details[open] summary::after{content:"−"}
+.help details ul{margin:0 0 12px;padding-left:20px}
+.help details li{margin:4px 0}
+#ytwrap{position:fixed;left:12px;top:12px;z-index:20;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 4px 18px rgba(0,0,0,.5);touch-action:none}
 #ytwrap[hidden]{display:none}
-#ytwrap.mini{transform:scale(.45);transform-origin:left bottom;opacity:.85}
-#ytwrap iframe{width:100%;height:100%;border:0}
+#ytwrap.mini{left:12px!important;top:auto!important;bottom:12px;transform:scale(.45);transform-origin:left bottom;opacity:.85}
+#ytwrap.mini .ytbar{display:none}
+#ytbox{width:240px;height:200px}
+#ytwrap.big #ytbox{width:356px;height:200px}
+#ytwrap iframe{width:100%;height:100%;border:0;display:block}
+.ytbar{display:flex;align-items:center;gap:4px;height:36px;padding:0 4px;background:#143c45;color:#f1fbf6;font-size:13px;font-weight:700;user-select:none;-webkit-user-select:none}
+.ytbar .grip{flex:1;cursor:grab;padding:0 6px;white-space:nowrap;overflow:hidden;height:100%;display:flex;align-items:center}
+#ytwrap.locked .grip{cursor:default;opacity:.6}
+.ytbar button{min-width:32px;height:28px;padding:0 6px;border-radius:6px;background:#21535e;color:#f1fbf6;font-size:13px;font-weight:700;border:0}
+.ytbar button[aria-pressed="true"]{background:#d8ff3e;color:#09222a}
 .song .seg button:disabled{opacity:.4}
+.song .seg.adj button{min-height:36px;font-size:13px}
 .full{margin-top:12px;width:100%;min-height:48px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-weight:700}
 .go:active{transform:translateY(4px);box-shadow:0 2px 0 #b8324a}
 .hint{color:var(--dim);font-size:14px;margin-top:12px}
@@ -96,7 +116,7 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
 <body>
 <canvas id="cv"></canvas>
 
-<div id="ytwrap" hidden><div id="ytplayer"></div></div>
+<div id="ytwrap" hidden><div class="ytbar"><span class="grip" id="ytgrip">⠿ 끌어서 옮기기</span><button data-yp="l" title="왼쪽 위로">◤</button><button data-yp="r" title="오른쪽 위로">◥</button><button id="ytsize" title="크기">크게</button><button id="ytlock" aria-pressed="false" title="고정">고정</button></div><div id="ytbox"><div id="ytplayer"></div></div></div>
 <section id="menu" class="screen">
  <div class="box">
   <div class="top"><h1>비트 <b>레인</b></h1><button class="helpbtn" id="helpbtn">게임 설명</button></div>
@@ -137,53 +157,41 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
 <section id="help" class="screen hidden">
  <div class="card help">
   <h1>게임 설명</h1>
-  <p><b>비트 레인</b>은 위에서 떨어지는 노트를 음악에 맞춰 치는 리듬게임이에요. 노트를 정확히 칠수록 점수가 오르고, 노트를 치면 그 노트의 멜로디가 연주돼요.</p>
-  <h2>1. 시작하기</h2>
-  <ol>
-   <li><b>키 모드</b>(4키·5키·6키)를 고르세요. 칸 수가 많을수록 어려워요.</li>
-   <li><b>곡 목록</b>에서 곡을 누르고, 곡 아래에서 <b>쉬움·보통·어려움</b>을 고르세요. 난이도는 곡마다 따로 기억돼요.</li>
-   <li><b>시작</b>을 누르면 게임이 시작돼요. 화면이 작으면 <b>전체 화면</b> 버튼을 쓰세요.</li>
-  </ol>
-  <h2>2. 노트 치는 법</h2>
-  <p>노트가 아래 노란 <b>판정선</b>에 닿는 순간 그 칸을 누르세요. 길쭉한 <b>롱노트</b>는 끝까지 누르고 있다가 떼면 돼요.</p>
-  <h2>3. 패드·폰 (터치)</h2>
-  <p>판정선 아래쪽 각 칸을 손가락으로 누르세요. 여러 손가락으로 동시에 눌러도 돼요. 왼쪽 위 <b>일시정지</b> 버튼으로 멈출 수 있고, 다른 앱으로 넘어가면 자동으로 멈춰요.</p>
-  <h2>4. PC (키보드)</h2>
-  <ul>
-   <li>4키: <b>D F J K</b> · 5키: <b>D F Space J K</b> · 6키: <b>S D F J K L</b></li>
-   <li><b>Esc</b> 일시정지, 일시정지 중 <b>R</b> 처음부터, <b>Q</b> 곡 선택으로</li>
-   <li>메뉴에서 숫자 <b>4·5·6</b> 키 모드, <b>↑↓</b> 곡, <b>←→</b> 난이도, <b>Enter</b> 시작</li>
-  </ul>
-  <h2>5. 판정, 점수, HP</h2>
-  <ul>
-   <li>타이밍이 정확할수록 <b>PERFECT</b> &gt; GREAT &gt; GOOD 순서로 점수가 높아요. 놓치면 MISS.</li>
-   <li>만점은 100만 점이고, 점수에 따라 <b>S·A·B·C·D</b> 랭크가 붙어요. 곡·키 모드·난이도마다 최고 기록이 저장돼요.</li>
-   <li>오른쪽 <b>HP 막대</b>는 100에서 시작해 MISS마다 10씩 줄고, PERFECT·GREAT로 조금씩 차요. 0이 되면 실패이고 기록이 남지 않아요.</li>
-   <li>콤보 <b>50</b>부터 <b>FEVER</b>! 판정선이 박자에 맞춰 빛나고, 콤보 100이면 더 강하게 빛나요.</li>
-  </ul>
-  <h2>6. 내 음악 불러오기</h2>
-  <p>메뉴의 <b>내 음악 불러오기</b>로 기기에 있는 mp3·m4a 파일을 고르면, 게임이 박자와 소리를 분석해 노트를 자동으로 만들어요. 파일은 기기 밖으로 나가지 않아요. 새로고침하면 다시 골라야 해요.</p>
-  <h2>7. 유튜브로 하기</h2>
-  <ol>
-   <li><b>유튜브로 하기</b> 칸에 영상 링크를 붙여 넣고 <b>불러오기</b>를 누르세요.</li>
-   <li>곡 목록에 생긴 영상에서 <b>● 채보 만들기</b>를 누르면 영상이 처음부터 나와요. 노래에 맞춰 칸을 직접 치면 그대로 노트가 돼요. 길게 누르면 롱노트예요.</li>
-   <li>다 치면 왼쪽 위 <b>■ 녹화 끝</b>(키보드는 Esc)을 누르세요. 채보는 이 기기에 저장돼요.</li>
-   <li><b>▶ 플레이</b>로 내가 만든 채보를 연주하세요. 다시 만들면 새 채보로 바뀌어요.</li>
-  </ol>
-  <p>유튜브는 공개 웹사이트 주소에서만 열려요. claude.ai 화면 안이나 내려받은 파일에서는 막혀 있고, 다른 곳 재생을 막아 둔 영상도 안 돼요.</p>
-  <h2>8. 설정</h2>
-  <ul>
-   <li><b>노트 속도</b>: 노트가 내려오는 빠르기. 모든 칸이 같은 속도로 내려와요.</li>
-   <li><b>싱크 조절</b>: 소리와 노트가 어긋나면 조금씩 옮겨 가며 맞추세요. 유튜브 채보에도 똑같이 적용돼요.</li>
-   <li><b>키음</b>: 노트를 칠 때 멜로디 소리 켜기/끄기. <b>타격음</b>: 빈 칸을 누를 때 나는 소리.</li>
-   <li><b>가벼운 그래픽 모드</b>: 패드에서 끊기거나 렉이 느껴질 때 켜세요.</li>
-   <li><b>FPS 표시</b>: 화면 위쪽에 초당 화면 수를 보여 줘요. 55 이상이면 부드러운 거예요.</li>
-  </ul>
-  <h2>9. 문제가 생기면</h2>
-  <ul>
-   <li>소리가 안 나면 기기의 무음 모드와 볼륨을 확인하세요.</li>
-   <li>끊기면 다른 앱을 닫고, 가벼운 그래픽 모드를 켜 보세요.</li>
-  </ul>
+  <div class="quick"><b>빠른 시작</b>
+   <ol><li>키 모드와 곡, 난이도를 고르고 <b>시작</b></li><li>노트가 노란 판정선에 닿을 때 그 칸을 누르기</li><li>긴 노트는 끝까지 누르고 있기</li></ol></div>
+  <p class="tip">궁금한 제목을 누르면 설명이 열려요.</p>
+  <details><summary>터치·키보드 조작</summary>
+   <ul><li>패드·폰: 판정선 아래 칸을 손가락으로 누르기. 왼쪽 위 버튼으로 일시정지</li>
+   <li>4키 <b>DFJK</b> · 5키 <b>DF Space JK</b> · 6키 <b>SDF JKL</b></li>
+   <li><b>Esc</b> 일시정지, <b>R</b> 다시, <b>Q</b> 나가기</li></ul></details>
+  <details><summary>점수·HP·피버</summary>
+   <ul><li>정확할수록 PERFECT &gt; GREAT &gt; GOOD. 100만 점 만점, S~D 랭크</li>
+   <li>MISS마다 HP가 줄고 0이 되면 실패</li>
+   <li>콤보 50부터 FEVER! 판정선이 빛나요</li></ul></details>
+  <details><summary>내 음악 불러오기</summary>
+   <ul><li>기기의 mp3·m4a를 고르면 노트가 자동으로 만들어져요</li>
+   <li>파일은 기기 밖으로 나가지 않아요</li></ul></details>
+  <details><summary>유튜브 곡 자동 생성</summary>
+   <ul><li>링크를 붙여 넣고 <b>불러오기</b> → <b>✨ 자동 생성</b></li>
+   <li>마이크가 영상 소리를 16초 듣고 빠르기를 찾아요. 스피커 소리를 크게, 이어폰은 빼기</li>
+   <li>마이크가 안 되면 <b>✋ 직접 박자 치기</b>로 박자에 맞춰 8번 이상 치기</li>
+   <li>멜로디가 아니라 <b>박자</b>를 따라 노트가 생겨요. 어긋나면 <b>BPM ±</b>, <b>노트 일찍/늦게</b>, <b>반 박 밀기</b></li></ul></details>
+  <details><summary>유튜브 곡 직접 만들기</summary>
+   <ul><li><b>● 직접 만들기</b>를 누르고 노래에 맞춰 칸을 치기 (길게 누르면 롱노트)</li>
+   <li><b>■ 녹화 끝</b> → <b>▶ 내 채보</b>로 플레이</li></ul></details>
+  <details><summary>유튜브 화면 옮기기</summary>
+   <ul><li>영상 위 막대(⠿)를 끌어서 옮기기</li>
+   <li>◤◥ 왼쪽·오른쪽 위로, <b>크게/작게</b>, <b>고정</b></li>
+   <li>아래쪽 키 버튼은 가리지 않아요</li></ul></details>
+  <details><summary>설정</summary>
+   <ul><li><b>노트 속도</b>: 내려오는 빠르기 (모든 칸 같은 속도)</li>
+   <li><b>싱크 조절</b>: 소리와 노트가 어긋날 때</li>
+   <li><b>키음</b>·<b>타격음</b> 켜기/끄기</li></ul></details>
+  <details><summary>끊기거나 소리가 안 날 때</summary>
+   <ul><li>설정에서 <b>가벼운 그래픽 모드</b> 켜기, 다른 앱 닫기</li>
+   <li><b>FPS 표시</b>가 55 이상이면 부드러운 거예요</li>
+   <li>소리가 안 나면 무음 모드와 볼륨 확인</li>
+   <li>유튜브는 claude.ai 안이나 내려받은 파일에선 안 열려요. 공개 주소에서 하세요</li></ul></details>
   <div class="btns"><button class="p" id="helpclose">알겠어요</button></div>
  </div>
 </section>
@@ -449,7 +457,7 @@ const chartLv = (S, diff) => S.levels ? S.levels[diff] : S.base + diff * (S.step
 const lvLabel = (S, diff) => Math.round(2 + chartLv(S, diff) * 3);
 function makeChart(S, diff, K){
   if (S.custom) return makeCustomChart(S, diff, K);
-  if (S.yt) return getYtChart(S, K);
+  if (S.yt) return S.playSrc === 'auto' ? getYtAuto(S, diff, K) : getYtChart(S, K);
   const M = composeSong(S);
   const lv = chartLv(S, diff);
   const R = rng(S.seed * 31 + K * 7 + Math.round(lv * 10));
@@ -1025,8 +1033,8 @@ async function loadYouTube(url){
   try { await loadYTApi(); }
   catch (e) { msg.textContent = '이 화면에서는 유튜브를 열 수 없어요. claude.ai 안이나 내려받은 파일에서는 막혀 있고, 공개 주소(웹사이트)에서 열어야 해요.'; return; }
   if (ytPlayer) { try { ytPlayer.destroy(); } catch(e) {} }
-  $('ytwrap').innerHTML = '<div id="ytplayer"></div>';
-  $('ytwrap').hidden = false;
+  $('ytbox').innerHTML = '<div id="ytplayer"></div>';
+  $('ytwrap').hidden = false; ytPlace();
   ytPlayer = new YT.Player('ytplayer', {
     videoId: id, width: 240, height: 200,
     playerVars: {playsinline: 1, rel: 0, modestbranding: 1},
@@ -1039,7 +1047,7 @@ async function loadYouTube(url){
         if (old >= 0) SONGS.splice(old, 1);
         SONGS.push(S); set.song = SONGS.length - 1;
         const n = getYtChart(S, set.K).length;
-        msg.textContent = n ? `불러왔어요. 전에 만든 채보(${n}개 노트)가 있어요. 플레이하거나 다시 만들 수 있어요.` : '불러왔어요. 이제 곡 목록에서 채보 만들기를 누르세요.';
+        msg.textContent = n ? `불러왔어요. 전에 만든 채보(${n}개 노트)가 있어요. 플레이하거나 다시 만들 수 있어요.` : '불러왔어요. 곡 목록에서 ✨ 자동 생성이나 ● 직접 만들기를 누르세요.';
         renderMenu();
       },
       onStateChange: e => { if (e.data === 0) { if (state === 'rec') stopRec(); else if (state === 'play' && G && G.yt) finish(); } },
@@ -1065,23 +1073,163 @@ function getYtChart(S, K){
   const res = out.filter(n => { if (n.t < lastEnd[n.lane] + .08) return false; lastEnd[n.lane] = n.end || n.t; return true; });
   return (S.charts[K] = res);
 }
-function startRec(){
+/* 유튜브 자동 생성: 박자를 몇 번 쳐서 빠르기(BPM)와 첫 박을 찾고, 그 박자 격자 위에 노트를 만듭니다.
+   (영상 소리는 분석할 수 없어서 멜로디가 아니라 박자를 따라갑니다) */
+function getYtAutoInfo(S){ try { return JSON.parse(localStorage.getItem('bitlane:ytauto:' + S.vid) || 'null'); } catch(e) { return null; } }
+function fitTaps(ts){
+  if (ts.length < 8) return null;
+  const d = []; for (let i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]);
+  const m = [...d].sort((a, b) => a - b)[d.length >> 1];
+  if (!(m > .2 && m < 1.5)) return null;
+  // 빠뜨린 박자는 건너뛴 칸 수로 계산
+  const n = [0]; for (let i = 1; i < ts.length; i++) n.push(n[i - 1] + Math.max(1, Math.round(d[i - 1] / m)));
+  const N = ts.length, sx = n.reduce((a, b) => a + b, 0), sy = ts.reduce((a, b) => a + b, 0);
+  let sxx = 0, sxy = 0; for (let i = 0; i < N; i++) { sxx += n[i] * n[i]; sxy += n[i] * ts[i]; }
+  let b = (N * sxy - sx * sy) / (N * sxx - sx * sx);
+  const a = (sy - b * sx) / N;
+  let bpm = 60 / b;
+  let beat = b;
+  while (bpm < 75) { bpm *= 2; beat /= 2; }
+  while (bpm > 200) { bpm /= 2; beat *= 2; }
+  return {bpm: Math.round(bpm * 10) / 10, beat, t0: a};
+}
+function getYtAuto(S, diff, K){
+  const key = 'a' + diff + '|' + K;
+  if (S.charts[key]) return S.charts[key];
+  const A = getYtAutoInfo(S); if (!A) return [];
+  const beat = A.beat, s16 = beat / 4, len = S.built.len;
+  let h = 7; for (const c of S.vid) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const R = rng(h + K * 7 + diff * 101);
+  const pick = a => a[Math.floor(R() * a.length)];
+  // 마디 안 16분 위치 (0~15). 난이도별 리듬 모음
+  const PAT = [
+    {calm: [[0,8],[0,8,12],[0,4,8]], main: [[0,4,8,12],[0,4,8],[0,8,12],[0,4,12]], peak: [[0,4,8,12],[0,4,8,12],[0,6,8,12]]},
+    {calm: [[0,4,8,12],[0,8,12],[0,4,8,14]], main: [[0,2,4,8,10,12],[0,4,6,8,12,14],[0,3,6,8,12],[0,4,8,10,12]], peak: [[0,2,4,6,8,10,12,14],[0,2,4,8,10,12,14],[0,4,6,8,10,12,14]]},
+    {calm: [[0,4,6,8,12,14],[0,3,6,8,12],[0,4,8,10,12]], main: [[0,2,4,6,8,10,12,14],[0,2,3,4,6,8,10,12,14],[0,3,6,8,10,12,14],[0,2,4,6,8,11,12,14]], peak: [[0,2,4,5,6,8,10,12,13,14],[0,1,2,4,6,8,9,10,12,14],[0,2,4,6,8,10,12,13,14,15]]}
+  ][diff];
+  const SEC = ['calm', 'main', 'main', 'peak', 'calm', 'main', 'peak', 'peak', 'main', 'calm', 'main', 'peak'];
+  const cand = [];
+  let p = 5, dir = 1;
+  const bars = Math.floor((len - 1.5 - A.t0) / (beat * 4));
+  let pats = null;
+  for (let bar = 0; bar < bars; bar++) {
+    const sec = bar < 2 ? 'calm' : SEC[Math.floor((bar - 2) / 8) % SEC.length];
+    if (bar % 8 === 0 || bar === 2) { pats = [pick(PAT[sec]), pick(PAT[sec])]; dir = R() < .5 ? 1 : -1; }
+    // 프레이즈: A A B A 모양
+    const pos = pats[(bar % 4) === 2 ? 1 : 0];
+    const holdBar = sec === 'calm' && bar % 4 === 3 && diff < 2;
+    for (const q of pos) {
+      if (holdBar && q > 0 && q < 8) continue;
+      const t = A.t0 + (bar * 16 + q) * s16;
+      if (t < A.t0 - .01 || t < 1.2 || t > len - 1.5) continue;
+      if (R() < .2) dir = -dir;
+      p += dir * (R() < .25 ? 2 : 1);
+      if (p > 10) { p = 10; dir = -1; } if (p < 0) { p = 0; dir = 1; }
+      const end = holdBar && q === 0 ? t + beat * (diff ? 1.5 : 1.75) : 0;
+      const main = {t, p, end, kind: 'mel', snd: null};
+      cand.push(main);
+      const chordAt = sec === 'peak' ? (diff === 2 ? q % 4 === 0 : diff === 1 ? q % 8 === 0 : false) : (diff > 0 && bar % 8 === 2 && q === 0);
+      if (chordAt && !end) cand.push({t, p: 10 - p, kind: 'chord', main, snd: null});
+    }
+  }
+  return (S.charts[key] = assignLanes(cand, K, beat, beat / 2, 11, R));
+}
+/* 마이크로 박자 찾기: 스피커로 나오는 영상 소리를 마이크로 약 16초 듣고 빠르기와 박자 위치를 찾습니다.
+   들은 소리는 분석에만 쓰고 저장하거나 보내지 않습니다. */
+const MIC_SEC = 16;
+async function startMic(){
   const S = SONGS[set.song];
   if (!S || !S.yt || !ytPlayer) return;
   initAudio();
-  rec = {K: set.K, notes: [], down: new Array(set.K).fill(null)};
+  if (ac.state !== 'running') ac.resume().catch(() => {});
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); }
+  catch (e) { $('ytmsg').textContent = '마이크를 쓸 수 없어요. 브라우저에서 마이크를 허용하거나, ✋ 직접 박자 치기를 써 주세요.'; return; }
+  startRec('mic');
+  const dur = S.built.len, from = dur > 60 ? Math.min(45, dur * .3) : 0;
+  ytPlayer.seekTo(from, true); ytPlayer.playVideo();
+  const src = ac.createMediaStreamSource(stream), sp = ac.createScriptProcessor(4096, 1, 1), z = ac.createGain();
+  z.gain.value = 0; src.connect(sp); sp.connect(z); z.connect(ac.destination);
+  const chunks = []; let got = 0, vt0 = null;
+  rec.mic = {stream, src, sp, z, end: performance.now() + (MIC_SEC + 1.5) * 1000};
+  sp.onaudioprocess = e => {
+    if (!rec || rec.mode !== 'mic') return;
+    if (ytPlayer.getPlayerState() !== 1) return;
+    const d = e.inputBuffer.getChannelData(0);
+    if (vt0 === null) { vt0 = ytNow() - d.length / ac.sampleRate; rec.mic.end = performance.now() + MIC_SEC * 1000; }
+    chunks.push(new Float32Array(d)); got += d.length;
+    let lv = 0; for (let i = 0; i < d.length; i += 16) lv = Math.max(lv, Math.abs(d[i])); rec.mic.lv = lv;
+    if (got >= MIC_SEC * ac.sampleRate) finishMic(chunks, got, vt0);
+  };
+}
+function closeMic(){
+  if (!rec || !rec.mic) return;
+  const m = rec.mic; rec.mic = null;
+  try { m.sp.onaudioprocess = null; m.src.disconnect(); m.sp.disconnect(); m.z.disconnect(); } catch(e) {}
+  m.stream.getTracks().forEach(t => t.stop());
+}
+async function finishMic(chunks, got, vt0){
+  if (!rec || rec.mode !== 'mic' || rec.busy) return;
+  rec.busy = true; closeMic();
+  const S = SONGS[set.song];
+  try { ytPlayer.pauseVideo(); } catch(e) {}
+  state = 'menu'; show('menu'); rec = null;
+  $('ytmsg').textContent = '들은 소리로 박자를 계산하는 중이에요...';
+  try {
+    let peak = 0; for (const c of chunks) for (let i = 0; i < c.length; i += 8) peak = Math.max(peak, Math.abs(c[i]));
+    if (peak < .01) throw new Error('quiet');
+    const buf = ac.createBuffer(1, got, ac.sampleRate), ch = buf.getChannelData(0);
+    let o = 0; for (const c of chunks) { ch.set(c.subarray(0, Math.min(c.length, got - o)), o); o += c.length; if (o >= got) break; }
+    const an = await analyzeAudio(buf);
+    const beat = an.beat, abs = vt0 + an.phase, bar = beat * 4;
+    // 영상 처음 쪽으로 마디 단위로 거슬러 올라가 첫 박 위치를 정함
+    const t0 = abs - Math.floor(Math.max(0, abs - 1) / bar) * bar;
+    const f = {bpm: Math.round(an.bpm * 10) / 10, beat, t0, by: 'mic'};
+    try { localStorage.setItem('bitlane:ytauto:' + S.vid, JSON.stringify(f)); } catch(e) {}
+    S.charts = {};
+    $('ytmsg').textContent = `박자를 찾았어요: 약 ${Math.round(f.bpm)} BPM. 자동 쉬움·보통·어려움으로 해 보고, 어긋나면 아래 조절 버튼으로 맞추세요.`;
+  } catch (e) {
+    $('ytmsg').textContent = e.message === 'quiet' ? '소리가 거의 안 들렸어요. 스피커 소리를 크게 하고(이어폰은 안 돼요) 조용한 곳에서 다시 해 보세요.' : '박자를 찾지 못했어요. 다시 해 보거나 ✋ 직접 박자 치기를 써 주세요.';
+  }
+  renderMenu();
+}
+function adjAuto(kind){
+  const S = SONGS[set.song], A = S && S.yt && getYtAutoInfo(S); if (!A) return;
+  if (kind === 'b-' || kind === 'b+') { A.bpm = Math.round((A.bpm + (kind === 'b+' ? .5 : -.5)) * 10) / 10; A.beat = 60 / A.bpm; }
+  if (kind === 'o-' || kind === 'o+') A.t0 += kind === 'o+' ? .02 : -.02;
+  if (kind === 'h') { A.t0 += A.beat / 2; }
+  try { localStorage.setItem('bitlane:ytauto:' + S.vid, JSON.stringify(A)); } catch(e) {}
+  S.charts = {};
+  $('ytmsg').textContent = `자동 채보 박자: ${A.bpm} BPM, 첫 박 ${A.t0.toFixed(2)}초`;
+  renderMenu();
+}
+function startRec(mode){
+  const S = SONGS[set.song];
+  if (!S || !S.yt || !ytPlayer) return;
+  initAudio();
+  rec = {K: set.K, notes: [], down: new Array(set.K).fill(null), mode: mode || 'make', taps: []};
   G = null;
   pressed = new Array(set.K).fill(false); beam = new Array(set.K).fill(0); fx = [];
   ytc.off = null;
-  ytPlayer.seekTo(0, true); ytPlayer.playVideo();
+  if (rec.mode !== 'mic') { ytPlayer.seekTo(0, true); ytPlayer.playVideo(); }
   show(null); state = 'rec';
 }
 function stopRec(){
   if (state !== 'rec') return;
+  if (rec && rec.mode === 'mic') { closeMic(); try { ytPlayer.pauseVideo(); } catch(e) {} rec = null; state = 'menu'; show('menu'); $('ytmsg').textContent = '박자 찾기를 멈췄어요.'; renderMenu(); return; }
   try { ytPlayer.pauseVideo(); } catch(e) {}
   for (let l = 0; l < rec.K; l++) if (rec.down[l] !== null) recRelease(l);
   const S = SONGS[set.song];
   state = 'menu'; show('menu');
+  if (rec.mode === 'tap') {
+    const f = fitTaps(rec.taps);
+    if (f) {
+      try { localStorage.setItem('bitlane:ytauto:' + S.vid, JSON.stringify(f)); } catch(e) {}
+      S.charts = {};
+      $('ytmsg').textContent = `박자를 찾았어요: 약 ${Math.round(f.bpm)} BPM. 곡 목록에서 자동 쉬움·보통·어려움 중 하나를 누르세요.`;
+    } else $('ytmsg').textContent = `박자를 찾지 못했어요 (${rec.taps.length}번). 노래 박자에 맞춰 일정하게 8번 이상 쳐 주세요.`;
+    rec = null; renderMenu(); return;
+  }
   if (rec.notes.length) {
     try { localStorage.setItem('bitlane:yt:' + S.vid, JSON.stringify({K: rec.K, n: rec.notes.map(x => [+x.t.toFixed(3), x.lane, x.end ? +x.end.toFixed(3) : 0])})); } catch(e) {}
     S.charts = {};
@@ -1090,9 +1238,15 @@ function stopRec(){
   rec = null;
   renderMenu();
 }
-function recPress(lane){ pressed[lane] = true; beam[lane] = performance.now(); if (rec.down[lane] === null) rec.down[lane] = recNow(); hitSound(); }
+function recPress(lane){
+  pressed[lane] = true; beam[lane] = performance.now(); hitSound();
+  if (rec.mode === 'mic') return;
+  if (rec.mode === 'tap') { const t = recNow(); if (t > 0) rec.taps.push(t); if (rec.taps.length >= 16) stopRec(); return; }
+  if (rec.down[lane] === null) rec.down[lane] = recNow();
+}
 function recRelease(lane){
   pressed[lane] = false;
+  if (rec.mode !== 'make') return;
   const d = rec.down[lane]; if (d === null) return;
   rec.down[lane] = null;
   const now = recNow();
@@ -1102,7 +1256,7 @@ function recRelease(lane){
 function stopMusic(){ if (G && G.yt && ytPlayer) { try { ytPlayer.pauseVideo(); } catch(e) {} } if (G && G.src) { try { G.src.stop(); } catch(e) {} G.src.disconnect(); G.src = null; } }
 function startGame(){
   const S0 = SONGS[set.song];
-  if (S0 && S0.yt && (!ytPlayer || !getYtChart(S0, set.K).length)) { $('ytmsg').textContent = '먼저 채보 만들기로 노트를 만들어 주세요.'; show('menu'); state = 'menu'; return; }
+  if (S0 && S0.yt && (!ytPlayer || !makeChart(S0, set.diff, set.K).length)) { $('ytmsg').textContent = '먼저 채보 만들기로 노트를 만들어 주세요.'; show('menu'); state = 'menu'; return; }
   initAudio();
   if (ac.state !== 'running') ac.resume().catch(() => {});
   if (bus) bus.disconnect();
@@ -1258,9 +1412,53 @@ function pauseGame(){ if (state !== 'play') return; state = 'pause'; if (G.yt) y
 function resumeGame(){ if (state !== 'pause') return; show(null); if (G.yt) { ytc.off = null; ytPlayer.playVideo(); state = 'play'; return; } ac.resume().then(() => { clock.off = null; state = 'play'; }); }
 function toMenu(){ state = 'menu'; stopMusic(); if (bus) { bus.disconnect(); bus = null; } if (ac) ac.resume(); G = null; show('menu'); renderMenu(); }
 let helpFrom = 'menu';
-function openHelp(){ helpFrom = state === 'pause' ? 'pause' : 'menu'; show('help'); $('help').scrollTop = 0; $('helpclose').focus({preventScroll: true}); }
+function openHelp(){ helpFrom = state === 'pause' ? 'pause' : 'menu'; document.querySelectorAll('.help details').forEach(d => d.open = false); show('help'); $('help').scrollTop = 0; $('helpclose').focus({preventScroll: true}); }
 function closeHelp(){ show(helpFrom); }
-function show(id){ for (const s of ['menu','pause','result','help']) $(s).classList.toggle('hidden', s !== id); $('ytwrap').classList.toggle('mini', id !== null); }
+function show(id){ for (const s of ['menu','pause','result','help']) $(s).classList.toggle('hidden', s !== id); $('ytwrap').classList.toggle('mini', id !== null); if (id === null) ytPlace(); }
+/* 유튜브 화면: 끌어서 옮기기, 왼쪽/오른쪽 위, 크기, 고정 (위치는 기억) */
+function ytPlace(preset){
+  const w = $('ytwrap'), bw = set.ytbig ? 356 : 240, bh = 236;
+  w.classList.toggle('big', !!set.ytbig);
+  w.classList.toggle('locked', !!set.ytlock);
+  $('ytlock').setAttribute('aria-pressed', !!set.ytlock); $('ytlock').textContent = set.ytlock ? '고정됨' : '고정';
+  $('ytsize').textContent = set.ytbig ? '작게' : '크게';
+  const vw = innerWidth, vh = innerHeight;
+  if (preset || !set.ytpos) {
+    // 기본: 판정선·키 버튼과 멀리, 화면 위쪽. 왼쪽은 일시정지 버튼 아래부터
+    const side = preset || (set.ytpos && set.ytpos.side) || 'r';
+    set.ytpos = side === 'l' ? {x: 12, y: 100, side} : {x: vw - bw - 12, y: 12, side};
+  }
+  // 아래쪽 키 버튼(화면 아래 약 22%)은 가리지 않도록 위로 제한
+  const maxY = Math.max(0, Math.min(vh - bh - 8, vh * .78 - bh));
+  set.ytpos.x = clamp(set.ytpos.x, 0, Math.max(0, vw - bw));
+  set.ytpos.y = clamp(set.ytpos.y, 0, maxY);
+  w.style.left = set.ytpos.x + 'px'; w.style.top = set.ytpos.y + 'px';
+}
+{
+  let drag = null;
+  $('ytgrip').addEventListener('pointerdown', e => {
+    if (set.ytlock) return;
+    e.preventDefault(); e.stopPropagation();
+    const r = $('ytwrap').getBoundingClientRect();
+    drag = {id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top};
+    $('ytgrip').setPointerCapture(e.pointerId);
+  });
+  $('ytgrip').addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    set.ytpos = {x: e.clientX - drag.dx, y: e.clientY - drag.dy, side: set.ytpos && set.ytpos.side};
+    ytPlace();
+  });
+  const end = e => { if (drag && e.pointerId === drag.id) { drag = null; save(); } };
+  $('ytgrip').addEventListener('pointerup', end); $('ytgrip').addEventListener('pointercancel', end);
+  $('ytwrap').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.yp) { set.ytlock = false; ytPlace(b.dataset.yp); }
+    else if (b.id === 'ytsize') { set.ytbig = !set.ytbig; ytPlace(); }
+    else if (b.id === 'ytlock') { set.ytlock = !set.ytlock; ytPlace(); }
+    save();
+  });
+  addEventListener('resize', () => { if (!$('ytwrap').hidden) ytPlace(); });
+}
 
 /* ---------- 그리기 ---------- */
 const deco = Array.from({length:14}, (_, i) => ({lane:i, y:Math.random(), v:.09}));
@@ -1338,7 +1536,17 @@ function draw(ts){
     g.font = '700 16px "Noto Sans KR",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
     g.fillStyle = '#143c45'; rr(16, 40, 112, 48, 10); g.fill();
     g.fillStyle = '#f1fbf6'; g.fillText('■ 녹화 끝', 30, 64);
-    g.fillStyle = '#ff5d73'; g.fillText(`● 채보 녹화 중 · ${rec.notes.length}개 · ${fmtLen(Math.max(0, rn))}`, 16, 20);
+    g.fillStyle = '#ff5d73';
+    if (rec.mode === 'mic') {
+      const left = rec.mic ? Math.max(0, Math.ceil((rec.mic.end - pn) / 1000)) : 0;
+      g.fillText(`🎤 박자 듣는 중 · ${left}초 남음 · 스피커 소리를 크게, 조용한 곳에서 (이어폰 X)`, 16, 20);
+      const lv = rec.mic && rec.mic.lv || 0;
+      g.fillStyle = '#143c45'; g.fillRect(x0, jy - 30, lw * K, 14);
+      g.fillStyle = lv > .02 ? '#d8ff3e' : '#ff5d73'; g.fillRect(x0, jy - 30, lw * K * Math.min(1, lv * 3), 14);
+    } else if (rec.mode === 'tap') {
+      g.fillText(`✨ 자동 생성: 노래 박자(쿵, 쿵)에 맞춰 아무 칸이나 일정하게 치세요 · ${rec.taps.length}/16`, 16, 20);
+      if (rec.taps.length) { const k = Math.max(0, 1 - (pn - beam.reduce((a, b) => Math.max(a, b || 0), 0)) / 200); g.fillStyle = hexA('#d8ff3e', .15 + k * .5); g.fillRect(x0, jy - 40, lw * K, 40); }
+    } else g.fillText(`● 채보 녹화 중 · ${rec.notes.length}개 · ${fmtLen(Math.max(0, rn))}`, 16, 20);
   } else if (state === 'menu') {
     for (const d of deco) {
       d.y += d.v * dtF; if (d.y > 1.1) { d.y = -.1; d.lane = Math.floor(Math.random() * K); }
@@ -1453,7 +1661,7 @@ requestAnimationFrame(draw);
 
 /* ---------- 입력 ---------- */
 addEventListener('keydown', e => {
-  if (!$('help').classList.contains('hidden')) { if (e.code === 'Escape' || e.code === 'Enter') { e.preventDefault(); closeHelp(); } return; }
+  if (!$('help').classList.contains('hidden')) { if (e.code === 'Escape' || (e.code === 'Enter' && e.target.tagName !== 'SUMMARY')) { e.preventDefault(); closeHelp(); } return; }
   if (state === 'rec') {
     if (e.code === 'Escape') { e.preventDefault(); stopRec(); return; }
     const lane = KEYMAPS[rec.K].indexOf(e.code);
@@ -1528,13 +1736,15 @@ function renderMenu(){
   $('keyguide').innerHTML = keys.map((k, i) => { const c = laneColor(i, set.K); return `<kbd class="${c === '#ff5d73' ? 'c' : c === '#d8ff3e' ? 'l' : ''}">${KEYNAME(k)}</kbd>`; }).join('');
   $('songs').innerHTML = SONGS.map((S, i) => {
     if (S.yt) {
-      const n = getYtChart(S, set.K).length;
+      const n = getYtChart(S, set.K).length, A = getYtAutoInfo(S);
       return `<div class="song${i === set.song ? ' on' : ''}">
       <button class="pick" data-s="${i}" aria-pressed="${i === set.song}">
       <i style="background:linear-gradient(135deg,${S.col[0]} 0 50%,${S.col[1]} 50% 100%)"></i>
-      <span><strong>${esc(S.name)}</strong><small>유튜브 · ${n ? '내 채보 ' + n + '노트' : '아직 채보 없음'} · <span style="white-space:nowrap">${fmtLen(S.built.len)}</span></small></span>
-      <em>최고<b>${getBest(i, set.K, 1) ? getBest(i, set.K, 1).toLocaleString('ko-KR') : '없음'}</b></em></button>
-      <div class="seg"><button data-s="${i}" data-rec="1">● 채보 만들기<small>박자에 맞춰 직접 치기</small></button><button data-s="${i}" data-play="1"${n ? '' : ' disabled'}>▶ 플레이<small>${n ? '노트 ' + n : '채보 먼저'}</small></button></div>
+      <span><strong>${esc(S.name)}</strong><small>유튜브 · ${A ? '자동 BPM ' + Math.round(A.bpm) : '자동 채보 없음'} · ${n ? '내 채보 ' + n + '노트' : '내 채보 없음'} · <span style="white-space:nowrap">${fmtLen(S.built.len)}</span></small></span>
+      <em>채보<b>만들기</b></em></button>
+      <div class="seg"><button data-s="${i}" data-rec="make">● 직접 만들기<small>박자에 맞춰 직접 치기</small></button><button data-s="${i}" data-rec="mic">✨ 자동 생성<small>마이크로 박자·빠르기 찾기</small></button><button data-s="${i}" data-rec="tap">✋ 직접 박자 치기<small>마이크가 안 될 때</small></button></div>
+      <div class="seg"><button data-s="${i}" data-play="my"${n ? '' : ' disabled'}>▶ 내 채보<small>${n ? '노트 ' + n : '없음'}</small></button>${DIFFS.map((nm, k) => `<button class="${'enh'[k]}" data-s="${i}" data-play="${k}"${A ? '' : ' disabled'}>▶ 자동 ${nm}<small>${A ? '노트 ' + getYtAuto(S, k, set.K).length : '없음'}</small></button>`).join('')}</div>
+      ${A ? `<div class="seg adj"><button data-s="${i}" data-adj="b-">BPM −</button><button data-s="${i}" data-adj="b+">BPM +</button><button data-s="${i}" data-adj="o-">노트 일찍</button><button data-s="${i}" data-adj="o+">노트 늦게</button><button data-s="${i}" data-adj="h">반 박 밀기</button></div>` : ''}
     </div>`;
     }
     const d = songDiff(i);
@@ -1557,8 +1767,9 @@ $('kmode').addEventListener('click', e => { const b = e.target.closest('button')
 $('songs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   set.song = +b.dataset.s;
-  if (b.dataset.rec) { set.diff = 1; startRec(); return; }
-  if (b.dataset.play) { set.diff = 1; startGame(); return; }
+  if (b.dataset.rec) { set.diff = 1; b.dataset.rec === 'mic' ? startMic() : startRec(b.dataset.rec); return; }
+  if (b.dataset.adj) { adjAuto(b.dataset.adj); return; }
+  if (b.dataset.play) { const S = SONGS[set.song]; if (b.dataset.play === 'my') { S.playSrc = 'my'; set.diff = 1; } else { S.playSrc = 'auto'; set.diff = +b.dataset.play; } S.id = 'yt:' + S.vid + (S.playSrc === 'my' ? ':my' : ''); startGame(); return; }
   if (b.dataset.d !== undefined) setDiff(+b.dataset.d);
   renderMenu();
   $('songs').querySelector(b.dataset.d !== undefined ? `[data-s="${set.song}"][data-d="${b.dataset.d}"]` : `.pick[data-s="${set.song}"]`)?.focus();
@@ -1575,6 +1786,7 @@ $('loadbtn').addEventListener('click', () => { initAudio(); $('loadfile').click(
 $('loadfile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) importAudioFile(f); e.target.value = ''; });
 $('helpbtn').addEventListener('click', openHelp);
 $('helpbtn2').addEventListener('click', openHelp);
+document.querySelectorAll('.help details').forEach(d => d.addEventListener('toggle', () => { if (d.open) document.querySelectorAll('.help details').forEach(o => { if (o !== d) o.open = false; }); }));
 $('helpclose').addEventListener('click', closeHelp);
 $('full').addEventListener('click', () => {
   const no = () => { $('full').textContent = '여기서는 전체화면을 쓸 수 없어요'; };

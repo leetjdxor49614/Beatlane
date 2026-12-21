@@ -179,6 +179,7 @@ window.addEventListener('error', function (e) {
     <button class="full" id="full">전체화면으로 보기</button>
     <button class="full" id="share">🔗 친구에게 링크 보내기</button>
     <p class="hint" id="sharemsg"></p>
+    <p class="hint" style="opacity:.6">버전 2026-12-22 01:45</p>
     <p class="hint">키보드로도 고를 수 있어요. 4·5·6 키 모드, ↑↓ 곡, ←→ 그 곡의 난이도, Enter 시작, 게임 중 Esc 일시정지.</p>
    </div>
   </div>
@@ -2039,7 +2040,19 @@ const boot = d => { if (d && d.set) Object.assign(set, d.set); if (!(set.song >=
 hot?.ready ? hot.ready(boot) : boot(hot?.data ?? {});
 
 // 앱으로 설치했을 때 오프라인 실행과 자동 업데이트 (지원되지 않는 곳에서는 조용히 넘어감)
-try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e) {}
+// 새 버전이 올라오면 메뉴에 있을 때 자동으로 새로고침해서 바로 반영합니다
+try {
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    const hadCtrl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => { r.update().catch(() => {}); setInterval(() => r.update().catch(() => {}), 5 * 60 * 1000); }).catch(() => {});
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadCtrl || reloaded) return;
+      const go = () => { if (state === 'menu' && !reloaded) { reloaded = true; location.reload(); } else setTimeout(go, 2000); };
+      go();
+    });
+  }
+} catch(e) {}
 window.__bitlane = {get state(){ return state; }, get G(){ return G; }, songNow, makeChart, SONGS, set};
 }
 </script>

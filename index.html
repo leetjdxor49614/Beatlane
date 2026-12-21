@@ -96,6 +96,8 @@ button:active{transform:scale(.95)}
 #ytsec .ytrow{margin-top:10px}
 #ytwrap.mini{left:12px!important;top:auto!important;bottom:12px;transform:scale(.45);transform-origin:left bottom;opacity:.85}
 #ytwrap.mini .ytbar{display:none}
+#ytwrap.dockt .ytbar{display:none}
+#ytwrap.dockt{border-radius:12px}
 #ytbox{width:240px;height:200px}
 #ytwrap.big #ytbox{width:356px;height:200px}
 #ytwrap iframe{width:100%;height:100%;border:0;display:block}
@@ -180,7 +182,7 @@ window.addEventListener('error', function (e) {
     <button class="full" id="full">전체화면으로 보기</button>
     <button class="full" id="share">🔗 친구에게 링크 보내기</button>
     <p class="hint" id="sharemsg"></p>
-    <p class="hint" style="opacity:.6">버전 2026-12-22 01:58</p>
+    <p class="hint" style="opacity:.6">버전 2026-12-22 02:05</p>
     <p class="hint">키보드로도 고를 수 있어요. 4·5·6 키 모드, ↑↓ 곡, ←→ 그 곡의 난이도, Enter 시작, 게임 중 Esc 일시정지.</p>
    </div>
   </div>
@@ -214,8 +216,8 @@ window.addEventListener('error', function (e) {
    <ul><li><b>● 직접 만들기</b>를 누르고 노래에 맞춰 칸을 치기 (길게 누르면 롱노트)</li>
    <li><b>■ 녹화 끝</b> → <b>▶ 내 채보</b>로 플레이</li></ul></details>
   <details><summary>유튜브 화면 자리</summary>
-   <ul><li>게임 중엔 영상이 노트 칸 옆(가로) 또는 위(세로)에 따로 자리를 잡아서 노트를 가리지 않아요</li>
-   <li>영상 위 막대 ⠿를 끌거나 ◤◥로 옮길 수 있고, <b>붙이기</b>를 누르면 다시 제자리로 가요</li>
+   <ul><li>게임 중엔 영상이 따로 자리를 잡아 노트를 가리지 않아요. 가로 화면은 칸 오른쪽, 세로 화면은 맨 위에 넓게 나오고 그 아래부터 게임이에요</li>
+   <li>가로 화면에선 영상 위 막대 ⠿를 끌거나 ◤◥로 옮길 수 있고, <b>붙이기</b>를 누르면 다시 제자리로 가요</li>
    <li>오리지널 곡이나 내 음악을 할 땐 영상이 아예 안 보여요</li></ul></details>
   <details><summary>꾸미기 (테마·노트 모양·타격감)</summary>
    <ul><li>메뉴의 <b>🎨 테마 · 노트 모양 바꾸기</b>에서 화면 색과 노트 그림을 골라요. 위 미리보기로 바로 확인</li>
@@ -1055,14 +1057,18 @@ function geom(K){
   const pps = H * (.44 + .12 * set.speed) * (top ? (jy - top) / jy : 1);
   return {lw, fx, jy, pps, top};
 }
-let lastDock = '';
+let lastDock = '', hudY = 0;
 const YT_BOX = () => ({w: set.ytbig ? 356 : (innerWidth < 520 ? 200 : 240), h: 236});
 function ytDock(){
   if (set.ytFree || !ytPlayer) return null;
   const S = SONGS[set.song];
   if (!S || !S.yt || !(state === 'play' || state === 'rec' || state === 'pause')) return null;
   const b = YT_BOX();
-  return W >= H ? {side: 'r', w: b.w + 24} : {side: 't', h: b.h + 14};
+  if (W >= H) return {side: 'r', w: b.w + 24};
+  // 세로: 영상을 위쪽에 가로로 넓게 (16:9, 최소 200), 그 아래 점수·일시정지 줄, 그 아래부터 게임 칸
+  const vh = Math.round(clamp((W - 12) * 9 / 16, 200, Math.max(200, H * .3)));
+  const vw = Math.round(Math.max(200, Math.min(W - 12, vh * 16 / 9)));
+  return {side: 't', vx: Math.round((W - vw) / 2), vy: 6, vw, vh, h: 6 + vh + 56};
 }
 function rr(x, y, w, h, r){
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
@@ -1538,6 +1544,12 @@ function ytPlace(preset){
   $('ytsize').textContent = set.ytbig ? '작게' : '크게';
   const vw = innerWidth, vh = innerHeight;
   const dk = ytDock();
+  w.classList.toggle('dockt', !!(dk && dk.side === 't'));
+  if (dk && dk.side === 't') {
+    $('ytbox').style.width = dk.vw + 'px'; $('ytbox').style.height = dk.vh + 'px';
+    w.style.left = dk.vx + 'px'; w.style.top = dk.vy + 'px'; return;
+  }
+  $('ytbox').style.height = '';
   if (dk && !preset) {
     const x = dk.side === 'r' ? vw - bw - 12 : vw - bw - 8, y = dk.side === 'r' ? Math.max(12, (vh * .82 - bh) / 2) : 6;
     w.style.left = x + 'px'; w.style.top = y + 'px'; $('ytdock').setAttribute('aria-pressed', true); return;
@@ -1601,6 +1613,7 @@ function draw(ts){
   }
   const K = G ? G.K : set.K;
   const {lw, fx: x0, jy, pps, top: fTop} = geom(K);
+  hudY = fTop ? fTop - 92 : 0;
   { const dk = ytDock(), key = dk ? dk.side + W + 'x' + H : '-'; if (key !== lastDock) { lastDock = key; if (!$('ytwrap').hidden) ytPlace(); } }
   const now = G ? songNow() : 0;
   if (state === 'play') update(now);
@@ -1661,19 +1674,20 @@ function draw(ts){
     }
     g.restore(); g.save(); // 안내 글자는 영상 자리와 상관없이 보이게
     g.font = '700 16px "Noto Sans KR",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.fillStyle = TH.panel; rr(16, 40, 112, 48, 10); g.fill();
-    g.fillStyle = TH.ink; g.fillText('■ 녹화 끝', 30, 64);
+    g.fillStyle = TH.panel; rr(16, 40 + hudY, 112, 48, 10); g.fill();
+    g.fillStyle = TH.ink; g.fillText('■ 녹화 끝', 30, 64 + hudY);
+    const ry = fTop ? fTop + 16 : 20;
     g.fillStyle = TH.coral;
     if (rec.mode === 'mic') {
       const left = rec.mic ? Math.max(0, Math.ceil((rec.mic.end - pn) / 1000)) : 0;
-      g.fillText(`🎤 박자 듣는 중 · ${left}초 남음 · 스피커 소리를 크게, 조용한 곳에서 (이어폰 X)`, 16, 20);
+      g.fillText(`🎤 박자 듣는 중 · ${left}초 남음 · 스피커 소리를 크게, 조용한 곳에서 (이어폰 X)`, 16, ry);
       const lv = rec.mic && rec.mic.lv || 0;
       g.fillStyle = TH.panel; g.fillRect(x0, jy - 30, lw * K, 14);
       g.fillStyle = lv > .02 ? TH.lime : TH.coral; g.fillRect(x0, jy - 30, lw * K * Math.min(1, lv * 3), 14);
     } else if (rec.mode === 'tap') {
-      g.fillText(`✨ 자동 생성: 노래 박자(쿵, 쿵)에 맞춰 아무 칸이나 일정하게 치세요 · ${rec.taps.length}/16`, 16, 20);
+      g.fillText(`✨ 자동 생성: 노래 박자(쿵, 쿵)에 맞춰 아무 칸이나 일정하게 치세요 · ${rec.taps.length}/16`, 16, ry);
       if (rec.taps.length) { const k = Math.max(0, 1 - (pn - beam.reduce((a, b) => Math.max(a, b || 0), 0)) / 200); g.fillStyle = hexA(TH.lime, .15 + k * .5); g.fillRect(x0, jy - 40, lw * K, 40); }
-    } else g.fillText(`● 채보 녹화 중 · ${rec.notes.length}개 · ${fmtLen(Math.max(0, rn))}`, 16, 20);
+    } else g.fillText(`● 채보 녹화 중 · ${rec.notes.length}개 · ${fmtLen(Math.max(0, rn))}`, 16, ry);
   } else if (state === 'menu') {
     for (const d of deco) {
       d.y += d.v * dtF; if (d.y > 1.1) { d.y = -.1; d.lane = Math.floor(Math.random() * K); }
@@ -1774,14 +1788,14 @@ function draw(ts){
   g.fillStyle = TH.lime; g.fillRect(0, 0, W * clamp(now / G.lastEnd, 0, 1), 5);
   g.textBaseline = 'top';
   g.font = '400 30px "Black Han Sans",sans-serif'; g.textAlign = 'right'; g.fillStyle = TH.ink;
-  if (fTop) { g.textAlign = 'left'; g.fillText(score().toLocaleString('ko-KR'), 16, 96); } else g.fillText(score().toLocaleString('ko-KR'), W - 16, 16);
+  g.fillText(score().toLocaleString('ko-KR'), W - 16, fTop ? 48 + hudY : 16);
   g.font = '700 14px "Noto Sans KR",sans-serif'; g.textAlign = 'left'; g.fillStyle = TH.dim;
-  g.fillText(`${G.S.name} · ${G.K}키 · ${DIFFS[set.diff]}`, 16, 18);
+  if (!fTop) g.fillText(`${G.S.name} · ${G.K}키 · ${DIFFS[set.diff]}`, 16, 18);
   // 일시정지 버튼 (터치용, 마우스로도 누를 수 있음)
-  g.fillStyle = hexA(TH.panel, .92); rr(12, 44, 120, 40, 20); g.fill();
-  g.fillStyle = TH.ink; g.fillRect(26, 55, 5, 18); g.fillRect(36, 55, 5, 18);
+  g.fillStyle = hexA(TH.panel, .92); rr(12, 44 + hudY, 120, 40, 20); g.fill();
+  g.fillStyle = TH.ink; g.fillRect(26, 55 + hudY, 5, 18); g.fillRect(36, 55 + hudY, 5, 18);
   g.font = '700 14px "Noto Sans KR",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-  g.fillText(isTouch ? '일시정지' : '일시정지 Esc', 50, 64);
+  g.fillText(isTouch ? '일시정지' : '일시정지 Esc', 50, 64 + hudY);
   if (now < 0 && state === 'play') {
     g.font = '400 56px "Black Han Sans",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = TH.ink;
     g.fillText(now < -1.1 ? 'READY' : 'GO!', cx, fTop + (jy - fTop) * .51);
@@ -1893,7 +1907,7 @@ const touches = new Map();
 cv.addEventListener('pointerdown', e => {
   if (state === 'rec') {
     e.preventDefault();
-    if (e.clientX < 140 && e.clientY > 36 && e.clientY < 92) { stopRec(); return; }
+    if (e.clientX < 140 && e.clientY > 36 + hudY && e.clientY < 92 + hudY) { stopRec(); return; }
     const g2 = geom(rec.K);
     const l = clamp(Math.floor((e.clientX - g2.fx) / g2.lw), 0, rec.K - 1);
     touches.set(e.pointerId, l); recPress(l); return;
@@ -1901,7 +1915,7 @@ cv.addEventListener('pointerdown', e => {
   if (state !== 'play') return;
   e.preventDefault();
   if (e.pointerType === 'touch' && !isTouch) isTouch = true;
-  if (e.clientX < 140 && e.clientY > 36 && e.clientY < 92) { pauseGame(); return; }
+  if (e.clientX < 140 && e.clientY > 36 + hudY && e.clientY < 92 + hudY) { pauseGame(); return; }
   const {lw, fx: x0} = geom(G.K);
   const lane = clamp(Math.floor((e.clientX - x0) / lw), 0, G.K - 1);
   touches.set(e.pointerId, lane);

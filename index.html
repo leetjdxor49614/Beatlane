@@ -20,7 +20,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.screen{position:fixed;inset:0;overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;background:rgba(9,34,42,.82)}
+.screen{position:fixed;inset:0;overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;background:rgba(9,34,42,.82);background:color-mix(in srgb,var(--deep) 84%,transparent)}
 .screen.hidden{display:none}
 .box{width:100%;max-width:1000px;margin:auto}
 h1{font:400 clamp(40px,8vw,64px)/1.05 "Black Han Sans",sans-serif;margin:0;color:var(--ink)}
@@ -31,7 +31,7 @@ h2{font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--dim);margin:20px 0 8p
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 button{font:inherit;color:inherit;cursor:pointer;border:0}
-.seg button{flex:1;min-height:48px;background:var(--panel);border:2px solid var(--line);border-radius:10px;font-weight:700;font-size:17px;padding:6px 12px}
+.seg button{flex:1;min-height:48px;background:var(--panel);border:2px solid var(--line);border-radius:14px;font-weight:700;font-size:17px;padding:6px 12px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
 .seg button.e[aria-pressed=true]{background:#7fe0b0;border-color:#7fe0b0}
 .seg button.n[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
@@ -41,8 +41,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-o
 .keys kbd{min-width:44px;height:44px;display:grid;place-items:center;padding:0 10px;border-radius:8px;background:var(--deep);border:2px solid var(--line);border-bottom-width:5px;font:700 16px/1 "Noto Sans KR",sans-serif}
 .keys kbd.c{border-color:var(--coral)}.keys kbd.l{border-color:var(--lime)}
 .songs{display:grid;gap:10px}
-.song{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 12px 12px}
-.song.on{border-color:var(--lime);background:#1b4a54}
+.song{background:var(--panel);border:2px solid var(--line);border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:10px 12px 12px}
+.song.on{border-color:var(--lime);background:#1b4a54;background:color-mix(in srgb,var(--panel) 82%,var(--lime))}
 .pick{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:start;width:100%;background:none;padding:2px 0;min-height:60px;border-radius:8px}
 .song i{width:56px;height:56px;border-radius:10px;display:block}
 .song strong{display:block;font:400 22px/1.2 "Black Han Sans",sans-serif}
@@ -57,9 +57,20 @@ label.row span:last-child{text-align:end;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--lime);height:32px}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px}
 .chk input{width:22px;height:22px;accent-color:var(--lime)}
-.go{margin-top:22px;width:100%;min-height:64px;border-radius:14px;background:var(--coral);color:#fff;font:400 28px/1 "Black Han Sans",sans-serif;box-shadow:0 6px 0 #b8324a}
+.go{margin-top:22px;width:100%;min-height:64px;border-radius:20px;background:var(--coral);color:#fff;font:400 28px/1 "Black Han Sans",sans-serif;box-shadow:0 6px 0 #b8324a}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .helpbtn{min-height:48px;padding:0 20px;border-radius:24px;background:var(--lime);color:var(--deep);font-weight:900;font-size:17px}
+.lookbtn{width:100%;min-height:56px;border-radius:16px;background:var(--panel);border:2px solid var(--line);font-weight:800;font-size:17px;text-align:left;padding:8px 16px}
+.lookbtn small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+.card.look{max-width:640px;margin:auto}
+#lookpv{position:static;display:block;margin:8px auto 4px;width:320px;max-width:100%;height:auto;border-radius:18px;background:var(--deep)}
+.lookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:6px 0 4px}
+.lookgrid button{border-radius:16px;border:2px solid var(--line);background:var(--deep);padding:10px 8px;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.lookgrid button[aria-pressed=true]{border-color:var(--lime);box-shadow:0 0 0 3px color-mix(in srgb,var(--lime) 35%,transparent)}
+.lookgrid canvas{position:static;width:110px;height:48px}
+.sw{display:flex;gap:4px}.sw i{width:18px;height:28px;border-radius:7px;display:block}
+button{transition:transform .14s cubic-bezier(.3,1.5,.5,1),background-color .2s,border-color .2s,box-shadow .2s}
+button:active{transform:scale(.95)}
 .card.help{max-width:640px;text-align:start;margin:auto}
 .help h2{color:var(--lime);font-size:17px;margin:18px 0 6px}
 .help p,.help li{margin:4px 0;color:var(--ink)}
@@ -68,7 +79,7 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
 .ytrow{display:flex;gap:8px}
 .ytrow input{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:var(--ink);padding:0 12px;font:16px "Noto Sans KR",sans-serif}
 .ytrow button{min-height:48px;padding:0 18px;border-radius:12px;background:var(--lime);color:var(--deep);font-weight:900}
-.help .quick{background:#143c45;border-radius:12px;padding:12px 14px;margin:8px 0}
+.help .quick{background:var(--deep);border-radius:12px;padding:12px 14px;margin:8px 0}
 .help .quick ol{margin:6px 0 0;padding-left:20px}
 .help .tip{opacity:.7;font-size:14px;margin:6px 0}
 .help details{border-top:1px solid #21535e}
@@ -86,7 +97,7 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
 #ytbox{width:240px;height:200px}
 #ytwrap.big #ytbox{width:356px;height:200px}
 #ytwrap iframe{width:100%;height:100%;border:0;display:block}
-.ytbar{display:flex;align-items:center;gap:4px;height:36px;padding:0 4px;background:#143c45;color:#f1fbf6;font-size:13px;font-weight:700;user-select:none;-webkit-user-select:none}
+.ytbar{display:flex;align-items:center;gap:4px;height:36px;padding:0 4px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:700;user-select:none;-webkit-user-select:none}
 .ytbar .grip{flex:1;cursor:grab;padding:0 6px;white-space:nowrap;overflow:hidden;height:100%;display:flex;align-items:center}
 #ytwrap.locked .grip{cursor:default;opacity:.6}
 .ytbar button{min-width:32px;height:28px;padding:0 6px;border-radius:6px;background:#21535e;color:#f1fbf6;font-size:13px;font-weight:700;border:0}
@@ -96,10 +107,10 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
 .full{margin-top:12px;width:100%;min-height:48px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-weight:700}
 .go:active{transform:translateY(4px);box-shadow:0 2px 0 #b8324a}
 .hint{color:var(--dim);font-size:14px;margin-top:12px}
-.card{max-width:520px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:28px 24px;text-align:center}
+.card{max-width:520px;background:var(--panel);border:2px solid var(--line);border-radius:24px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:28px 24px;text-align:center}
 .card h1{font-size:44px}
 .card .btns{display:grid;gap:10px;margin-top:20px}
-.card .btns button{min-height:52px;border-radius:12px;background:var(--deep);border:2px solid var(--line);font-weight:700;font-size:17px}
+.card .btns button{min-height:52px;border-radius:16px;background:var(--deep);border:2px solid var(--line);font-weight:700;font-size:17px}
 .card .btns button.p{background:var(--coral);border-color:var(--coral);color:#fff}
 .rank{font:400 120px/1 "Black Han Sans",sans-serif;color:var(--lime);margin:8px 0}
 .score{font:400 44px/1 "Black Han Sans",sans-serif;font-variant-numeric:tabular-nums}
@@ -128,6 +139,9 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
      <button data-k="4">4키</button><button data-k="5">5키</button><button data-k="6">6키</button>
     </div>
     <div class="keys" id="keyguide"></div>
+    <h2>꾸미기</h2>
+    <div class="lookrow"><button id="lookbtn" class="lookbtn">🎨 테마 · 노트 모양 바꾸기<small id="lookcur"></small></button></div>
+    <label class="chk"><input id="impact" type="checkbox" checked> 타격감: 칠 때 버튼이 통통 튀고 빛나요 (진동 포함)</label>
     <h2>설정</h2>
     <label class="row"><span>노트 속도</span><input id="speed" type="range" min="1" max="10" step="0.5" value="3"><span id="speedv">3.0</span></label>
     <label class="row"><span>싱크 조절</span><input id="offset" type="range" min="-150" max="150" step="5" value="0"><span id="offsetv">0ms</span></label>
@@ -145,7 +159,7 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
     <p class="hint" id="loadmsg">내 기기에 있는 음악 파일로 노트를 자동으로 만들어요. 파일은 이 기기 밖으로 나가지 않아요.</p>
     <h2>유튜브로 하기</h2>
     <div class="ytrow"><input id="yturl" type="url" inputmode="url" placeholder="유튜브 링크를 붙여 넣으세요" autocomplete="off"><button id="ytload">불러오기</button></div>
-    <p class="hint" id="ytmsg">영상을 불러온 뒤 <b>채보 만들기</b>를 누르고, 노래를 들으며 박자에 맞춰 칸을 쳐서 나만의 노트를 만들어요. 길게 누르면 롱노트가 돼요.</p>
+    <p class="hint" id="ytmsg">영상을 불러온 뒤 <b>✨ 자동 생성</b>으로 노트를 자동으로 만들거나, <b>● 직접 만들기</b>로 박자에 맞춰 직접 쳐서 만들어요.</p>
     <button class="go" id="start">시작</button>
     <button class="full" id="full">전체화면으로 보기</button>
     <p class="hint">키보드로도 고를 수 있어요. 4·5·6 키 모드, ↑↓ 곡, ←→ 그 곡의 난이도, Enter 시작, 게임 중 Esc 일시정지.</p>
@@ -183,6 +197,9 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
    <ul><li>영상 위 막대(⠿)를 끌어서 옮기기</li>
    <li>◤◥ 왼쪽·오른쪽 위로, <b>크게/작게</b>, <b>고정</b></li>
    <li>아래쪽 키 버튼은 가리지 않아요</li></ul></details>
+  <details><summary>꾸미기 (테마·노트 모양·타격감)</summary>
+   <ul><li>메뉴의 <b>🎨 테마 · 노트 모양 바꾸기</b>에서 화면 색과 노트 그림을 골라요. 위 미리보기로 바로 확인</li>
+   <li><b>타격감</b>을 켜면 칠 때 버튼이 통통 튀고 빛나요. 안드로이드는 살짝 진동도 와요</li></ul></details>
   <details><summary>설정</summary>
    <ul><li><b>노트 속도</b>: 내려오는 빠르기 (모든 칸 같은 속도)</li>
    <li><b>싱크 조절</b>: 소리와 노트가 어긋날 때</li>
@@ -193,6 +210,18 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
    <li>소리가 안 나면 무음 모드와 볼륨 확인</li>
    <li>유튜브는 claude.ai 안이나 내려받은 파일에선 안 열려요. 공개 주소에서 하세요</li></ul></details>
   <div class="btns"><button class="p" id="helpclose">알겠어요</button></div>
+ </div>
+</section>
+
+<section id="look" class="screen hidden">
+ <div class="card look">
+  <h1>꾸미기</h1>
+  <canvas id="lookpv" width="320" height="220" aria-label="미리보기"></canvas>
+  <h2>테마</h2>
+  <div class="lookgrid" id="themegrid"></div>
+  <h2>노트 모양</h2>
+  <div class="lookgrid" id="skingrid"></div>
+  <div class="btns"><button class="p" id="lookclose">완료</button></div>
  </div>
 </section>
 
@@ -253,6 +282,30 @@ const SONGS = [
 
 let set = {K:4, song:0, diff:1, diffs:{}, speed:3, offset:0, hitsnd:true, keysnd:true, lite:false, fps:false};
 try { Object.assign(set, JSON.parse(localStorage.getItem('bitlane:set') || '{}')); } catch(e) {}
+if (set.impact === undefined) set.impact = true;
+if (!set.theme) set.theme = 'teal';
+if (!set.skin) set.skin = 'soft';
+/* 테마 (화면 전체 색) */
+const THEMES = {
+  teal:   {name: '청록 (기본)', bg:'#0f2e35', bg2:'#123540', deep:'#09222a', panel:'#143c45', line:'#21535e', ink:'#f1fbf6', dim:'#9cc3c4', coral:'#ff5d73', lime:'#d8ff3e'},
+  night:  {name: '밤하늘',     bg:'#141a33', bg2:'#182043', deep:'#0d1126', panel:'#1f2850', line:'#33407a', ink:'#f3f1ff', dim:'#a9b0dd', coral:'#ff7ab6', lime:'#8fd3ff'},
+  sakura: {name: '벚꽃',       bg:'#2b1d2b', bg2:'#332236', deep:'#1e1420', panel:'#3d2a40', line:'#5e4062', ink:'#fff2f6', dim:'#d9b3c6', coral:'#ff8fab', lime:'#ffd6a5'},
+  sunset: {name: '노을',       bg:'#2a1a14', bg2:'#33201a', deep:'#1c110d', panel:'#3d271e', line:'#5e3d2e', ink:'#fff4e6', dim:'#d6b49a', coral:'#ff6b4a', lime:'#ffc94a'},
+  neon:   {name: '네온 시티',  bg:'#0b0b14', bg2:'#11111f', deep:'#06060c', panel:'#17172d', line:'#2c2c5a', ink:'#e8fbff', dim:'#8aa0c8', coral:'#ff3df2', lime:'#3dfcff'},
+  mint:   {name: '민트 크림 (밝게)', bg:'#e6f4ef', bg2:'#dbefe8', deep:'#f7fbf9', panel:'#ffffff', line:'#bcdcd1', ink:'#1d3b36', dim:'#5f8a80', coral:'#ff6f7d', lime:'#22b38a', light: true}
+};
+let TH = THEMES[set.theme] || THEMES.teal;
+function applyTheme(){
+  TH = THEMES[set.theme] || THEMES.teal;
+  const r = document.documentElement.style;
+  for (const k of ['bg','deep','panel','line','ink','dim','coral','lime']) r.setProperty('--' + k, TH[k]);
+  r.setProperty('color-scheme', TH.light ? 'light' : 'dark');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', TH.bg);
+  spriteCache.clear();
+}
+/* 노트 모양 */
+const SKINS = {soft: '말랑 바 (기본)', pill: '캡슐', gem: '보석', circle: '동그라미', star: '별', neon: '네온', candy: '사탕', flat: '납작 바'};
+const spriteCache = new Map();
 
 /* ---------- 난수 ---------- */
 function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -947,20 +1000,22 @@ function resize(){
   dpr = set.lite ? 1 : Math.min(maxDpr, window.devicePixelRatio || 1);
   W = innerWidth; H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr;
+  spriteCache.clear();
   // 배경 줄무늬는 한 번만 그려 두고 매 프레임 복사만 합니다 (가볍게)
   bgCanvas.width = Math.ceil(W * dpr); bgCanvas.height = Math.ceil(H * dpr);
   const b = bgCanvas.getContext('2d');
   b.setTransform(dpr, 0, 0, dpr, 0, 0);
-  b.fillStyle = '#0f2e35'; b.fillRect(0, 0, W, H);
-  b.fillStyle = '#123540';
+  b.fillStyle = TH.bg; b.fillRect(0, 0, W, H);
+  b.fillStyle = TH.bg2;
   for (let x = -80; x < W + H; x += 80) { b.beginPath(); b.moveTo(x, 0); b.lineTo(x + 30, 0); b.lineTo(x + 30 - H * .5, H); b.lineTo(x - H * .5, H); b.fill(); }
 }
+applyTheme();
 addEventListener('resize', resize); resize();
 
 function laneColor(i, K){
-  if (K % 2 && i === (K - 1) / 2) return '#d8ff3e';
+  if (K % 2 && i === (K - 1) / 2) return TH.lime;
   const d = i < K / 2 ? i : K - 1 - i;
-  return d % 2 === 0 ? '#f1fbf6' : '#ff5d73';
+  return d % 2 === 0 ? TH.ink : TH.coral;
 }
 // 패드·폰처럼 손가락으로 누르는 기기면 칸을 넓게 씁니다
 let isTouch = matchMedia('(pointer: coarse)').matches;
@@ -1324,8 +1379,11 @@ setInterval(schedule, 25);
 // 체력 게이지: MISS 하면 10 줄고, PERFECT 1, GREAT 0.5 만큼 차오릅니다. 0이 되면 실패.
 const LIFE = {perfect:1, great:.5, good:0, miss:-10};
 let sparks = [];
+const kp = [], hitT = [];
 function burst(lane, c){
-  if (set.lite) return;
+  hitT[lane] = performance.now();
+  if (set.impact && navigator.vibrate) { try { navigator.vibrate(12); } catch(e) {} }
+  if (set.lite || !set.impact) return;
   const {lw, fx: x0, jy} = geom(G.K);
   const x = x0 + lane * lw + lw / 2, n = G.combo >= 50 ? 14 : 8;
   for (let i = 0; i < n; i++) { const a = Math.PI + Math.random() * Math.PI, v = 160 + Math.random() * 320; sparks.push({x, y: jy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: performance.now(), c}); }
@@ -1414,7 +1472,7 @@ function toMenu(){ state = 'menu'; stopMusic(); if (bus) { bus.disconnect(); bus
 let helpFrom = 'menu';
 function openHelp(){ helpFrom = state === 'pause' ? 'pause' : 'menu'; document.querySelectorAll('.help details').forEach(d => d.open = false); show('help'); $('help').scrollTop = 0; $('helpclose').focus({preventScroll: true}); }
 function closeHelp(){ show(helpFrom); }
-function show(id){ for (const s of ['menu','pause','result','help']) $(s).classList.toggle('hidden', s !== id); $('ytwrap').classList.toggle('mini', id !== null); if (id === null) ytPlace(); }
+function show(id){ for (const s of ['menu','pause','result','help','look']) $(s).classList.toggle('hidden', s !== id); $('ytwrap').classList.toggle('mini', id !== null); if (id === null) ytPlace(); }
 /* 유튜브 화면: 끌어서 옮기기, 왼쪽/오른쪽 위, 크기, 고정 (위치는 기억) */
 function ytPlace(preset){
   const w = $('ytwrap'), bw = set.ytbig ? 356 : 240, bh = 236;
@@ -1483,11 +1541,11 @@ function draw(ts){
 
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   // 배경 줄무늬
-  if (set.lite) { g.fillStyle = '#0f2e35'; g.fillRect(0, 0, W, H); } else g.drawImage(bgCanvas, 0, 0, W, H);
+  if (set.lite) { g.fillStyle = TH.bg; g.fillRect(0, 0, W, H); } else g.drawImage(bgCanvas, 0, 0, W, H);
   // 필드
-  g.fillStyle = '#09222a'; g.fillRect(x0, 0, lw * K, H);
-  g.fillStyle = '#21535e';
-  for (let i = 0; i <= K; i++) g.fillRect(x0 + i * lw - 1, 0, 2, H);
+  g.fillStyle = TH.deep; g.fillRect(x0, 0, lw * K, H);
+  g.fillStyle = hexA(TH.line, .7);
+  for (let i = 0; i <= K; i++) g.fillRect(x0 + i * lw - (i % K ? .5 : 1), 0, i % K ? 1 : 2, H);
   // 누름 빛기둥
   for (let i = 0; i < K; i++) {
     const a = pressed[i] ? .32 : Math.max(0, .32 - (pn - (beam[i] || -1e9)) / 500);
@@ -1534,18 +1592,18 @@ function draw(ts){
       drawNote(x0 + n.lane * lw + 4, y, lw - 8, nh, col);
     }
     g.font = '700 16px "Noto Sans KR",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.fillStyle = '#143c45'; rr(16, 40, 112, 48, 10); g.fill();
-    g.fillStyle = '#f1fbf6'; g.fillText('■ 녹화 끝', 30, 64);
-    g.fillStyle = '#ff5d73';
+    g.fillStyle = TH.panel; rr(16, 40, 112, 48, 10); g.fill();
+    g.fillStyle = TH.ink; g.fillText('■ 녹화 끝', 30, 64);
+    g.fillStyle = TH.coral;
     if (rec.mode === 'mic') {
       const left = rec.mic ? Math.max(0, Math.ceil((rec.mic.end - pn) / 1000)) : 0;
       g.fillText(`🎤 박자 듣는 중 · ${left}초 남음 · 스피커 소리를 크게, 조용한 곳에서 (이어폰 X)`, 16, 20);
       const lv = rec.mic && rec.mic.lv || 0;
-      g.fillStyle = '#143c45'; g.fillRect(x0, jy - 30, lw * K, 14);
-      g.fillStyle = lv > .02 ? '#d8ff3e' : '#ff5d73'; g.fillRect(x0, jy - 30, lw * K * Math.min(1, lv * 3), 14);
+      g.fillStyle = TH.panel; g.fillRect(x0, jy - 30, lw * K, 14);
+      g.fillStyle = lv > .02 ? TH.lime : TH.coral; g.fillRect(x0, jy - 30, lw * K * Math.min(1, lv * 3), 14);
     } else if (rec.mode === 'tap') {
       g.fillText(`✨ 자동 생성: 노래 박자(쿵, 쿵)에 맞춰 아무 칸이나 일정하게 치세요 · ${rec.taps.length}/16`, 16, 20);
-      if (rec.taps.length) { const k = Math.max(0, 1 - (pn - beam.reduce((a, b) => Math.max(a, b || 0), 0)) / 200); g.fillStyle = hexA('#d8ff3e', .15 + k * .5); g.fillRect(x0, jy - 40, lw * K, 40); }
+      if (rec.taps.length) { const k = Math.max(0, 1 - (pn - beam.reduce((a, b) => Math.max(a, b || 0), 0)) / 200); g.fillStyle = hexA(TH.lime, .15 + k * .5); g.fillRect(x0, jy - 40, lw * K, 40); }
     } else g.fillText(`● 채보 녹화 중 · ${rec.notes.length}개 · ${fmtLen(Math.max(0, rn))}`, 16, 20);
   } else if (state === 'menu') {
     for (const d of deco) {
@@ -1558,7 +1616,7 @@ function draw(ts){
   const fever = G && G.combo >= 50 && state === 'play';
   if (fever) {
     const ph = 1 - ((now % G.M.beat) + G.M.beat) % G.M.beat / G.M.beat;
-    const fc = G.combo >= 100 ? '#ff5d73' : '#d8ff3e';
+    const fc = G.combo >= 100 ? TH.coral : TH.lime;
     g.fillStyle = hexA(fc, .25 + ph * .35);
     g.fillRect(x0 - 10, 0, 4, H); g.fillRect(x0 + lw * K + 6, 0, 4, H);
     if (!set.lite) {
@@ -1567,17 +1625,25 @@ function draw(ts){
       g.fillStyle = gr; g.fillRect(x0, jy - 90, lw * K, 90);
     }
   }
-  g.fillStyle = '#d8ff3e'; g.fillRect(x0 - 6, jy - 3, lw * K + 12, 6);
+  if (!set.lite) { const gl = g.createLinearGradient(0, jy - 14, 0, jy + 14); gl.addColorStop(0, hexA(TH.lime, 0)); gl.addColorStop(.5, hexA(TH.lime, .28)); gl.addColorStop(1, hexA(TH.lime, 0)); g.fillStyle = gl; g.fillRect(x0 - 6, jy - 14, lw * K + 12, 28); }
+  g.fillStyle = TH.lime; rr(x0 - 6, jy - 3, lw * K + 12, 6, 3); g.fill();
   // 키 상자
   const keys = KEYMAPS[K];
+  const ease = Math.min(1, dtF * 22);
   for (let i = 0; i < K; i++) {
     const on = pressed[i];
-    const x = x0 + i * lw + 6, y = jy + 16, w = lw - 12, h = Math.min(56, H - jy - 28);
-    if (h < 20) break;
-    g.fillStyle = on ? laneColor(i, K) : '#143c45'; rr(x, y + (on ? 3 : 0), w, h, 8); g.fill();
-    g.fillStyle = on ? '#09222a' : '#9cc3c4';
+    kp[i] = (kp[i] || 0) + ((on ? 1 : 0) - (kp[i] || 0)) * (set.impact ? ease : 1);
+    const hk = set.impact ? Math.max(0, 1 - (pn - (hitT[i] || -1e9)) / 220) : 0;
+    const bump = hk * hk * .1, k = kp[i];
+    const bw = lw - 12, bh = Math.min(56, H - jy - 28);
+    if (bh < 20) break;
+    const w = bw * (1 + bump), h = bh * (1 + bump), x = x0 + i * lw + 6 - (w - bw) / 2, y = jy + 16 + k * 3 - (h - bh) / 2;
+    g.fillStyle = TH.panel; rr(x, y, w, h, 14); g.fill();
+    if (k > .02) { g.fillStyle = hexA(laneColor(i, K), k); rr(x, y, w, h, 14); g.fill(); }
+    if (hk > 0) { g.fillStyle = hexA('#ffffff', hk * .45); rr(x, y, w, h, 14); g.fill(); }
+    g.fillStyle = k > .5 ? TH.deep : TH.dim;
     g.font = `700 ${Math.min(18, lw * .26)}px "Noto Sans KR",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(KEYNAME(keys[i]), x + w / 2, y + h / 2 + (on ? 3 : 0));
+    g.fillText(KEYNAME(keys[i]), x + w / 2, y + h / 2);
   }
   // 불꽃 파티클
   sparks = sparks.filter(p => pn - p.t < 450);
@@ -1589,16 +1655,19 @@ function draw(ts){
   // 타격 효과
   fx = fx.filter(f => pn - f.t < 320);
   for (const f of fx) {
-    const k = (pn - f.t) / 320;
-    g.strokeStyle = hexA(f.c, 1 - k); g.lineWidth = 4;
-    const cx = x0 + f.lane * lw + lw / 2, s = lw * (.45 + k * .5);
-    g.strokeRect(cx - s, jy - s * .5, s * 2, s);
+    const k = (pn - f.t) / 320, e = 1 - (1 - k) * (1 - k) * (1 - k);
+    const cx = x0 + f.lane * lw + lw / 2;
+    if (!set.impact) { g.fillStyle = hexA(f.c, .3 * (1 - k)); g.fillRect(x0 + f.lane * lw + 2, jy - 30, lw - 4, 30); continue; }
+    g.strokeStyle = hexA(f.c, 1 - k); g.lineWidth = 5 * (1 - k) + 1;
+    const s = lw * (.4 + e * .45);
+    rr(cx - s, jy - s * .45, s * 2, s * .9, s * .45); g.stroke();
+    if (!set.lite && k < .6) { const a = .3 * (1 - k / .6), gl = g.createLinearGradient(0, jy, 0, jy - H * .35); gl.addColorStop(0, hexA(f.c, a)); gl.addColorStop(1, hexA(f.c, 0)); g.fillStyle = gl; g.fillRect(x0 + f.lane * lw + 2, jy - H * .35, lw - 4, H * .35); }
   }
   // FPS 표시
   fpsN++; if (pn - fpsT >= 1000) { fpsV = Math.round(fpsN * 1000 / (pn - fpsT)); fpsN = 0; fpsT = pn; }
   if (set.fps) {
     g.font = '700 14px "Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
-    g.fillStyle = fpsV >= 55 ? '#d8ff3e' : fpsV >= 40 ? '#ffc94a' : '#ff5d73';
+    g.fillStyle = fpsV >= 55 ? TH.lime : fpsV >= 40 ? '#ffc94a' : TH.coral;
     g.fillText(`${fpsV} FPS`, W / 2, 12);
   }
   if (!G) return;
@@ -1616,7 +1685,7 @@ function draw(ts){
     g.font = `400 ${Math.round(Math.min(64, lw * K * .2))}px "Black Han Sans",sans-serif`;
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(241,251,246,.9)';
     g.fillText(G.combo, cx, H * .3);
-    g.font = '700 13px "Noto Sans KR",sans-serif'; g.fillStyle = G.combo >= 100 ? '#ff5d73' : G.combo >= 50 ? '#d8ff3e' : '#9cc3c4';
+    g.font = '700 13px "Noto Sans KR",sans-serif'; g.fillStyle = G.combo >= 100 ? TH.coral : G.combo >= 50 ? TH.lime : TH.dim;
     g.fillText(G.combo >= 100 ? 'FEVER ×2 · COMBO' : G.combo >= 50 ? 'FEVER · COMBO' : 'COMBO', cx, H * .3 - 40);
   }
   // 체력 게이지 (필드 오른쪽 세로 막대)
@@ -1624,32 +1693,80 @@ function draw(ts){
     const gx = Math.min(x0 + lw * K + 12, W - 16), gy = 70, gh = jy - gy, gw = 10;
     const lf = G.life / 100;
     const hurt = pn - G.hurt < 250;
-    g.fillStyle = hurt ? '#5a2633' : '#143c45'; rr(gx, gy, gw, gh, 5); g.fill();
-    g.fillStyle = lf > .5 ? '#d8ff3e' : lf > .25 ? '#ffc94a' : '#ff5d73';
+    g.fillStyle = hurt ? '#5a2633' : TH.panel; rr(gx, gy, gw, gh, 5); g.fill();
+    g.fillStyle = lf > .5 ? TH.lime : lf > .25 ? '#ffc94a' : TH.coral;
     if (lf > 0) { rr(gx, gy + gh * (1 - lf), gw, gh * lf, 5); g.fill(); }
-    g.font = '700 12px "Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillStyle = '#9cc3c4';
+    g.font = '700 12px "Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillStyle = TH.dim;
     g.fillText('HP', gx + gw / 2, gy - 6);
   }
   // 위쪽 정보
-  g.fillStyle = '#21535e'; g.fillRect(0, 0, W, 5);
-  g.fillStyle = '#d8ff3e'; g.fillRect(0, 0, W * clamp(now / G.lastEnd, 0, 1), 5);
+  g.fillStyle = TH.line; g.fillRect(0, 0, W, 5);
+  g.fillStyle = TH.lime; g.fillRect(0, 0, W * clamp(now / G.lastEnd, 0, 1), 5);
   g.textBaseline = 'top';
-  g.font = '400 30px "Black Han Sans",sans-serif'; g.textAlign = 'right'; g.fillStyle = '#f1fbf6';
+  g.font = '400 30px "Black Han Sans",sans-serif'; g.textAlign = 'right'; g.fillStyle = TH.ink;
   g.fillText(score().toLocaleString('ko-KR'), W - 16, 16);
-  g.font = '700 14px "Noto Sans KR",sans-serif'; g.textAlign = 'left'; g.fillStyle = '#9cc3c4';
+  g.font = '700 14px "Noto Sans KR",sans-serif'; g.textAlign = 'left'; g.fillStyle = TH.dim;
   g.fillText(`${G.S.name} · ${G.K}키 · ${DIFFS[set.diff]}`, 16, 18);
   // 일시정지 버튼 (터치용, 마우스로도 누를 수 있음)
-  g.fillStyle = 'rgba(20,60,69,.9)'; rr(12, 44, 120, 40, 10); g.fill();
-  g.fillStyle = '#f1fbf6'; g.fillRect(26, 55, 5, 18); g.fillRect(36, 55, 5, 18);
+  g.fillStyle = hexA(TH.panel, .92); rr(12, 44, 120, 40, 20); g.fill();
+  g.fillStyle = TH.ink; g.fillRect(26, 55, 5, 18); g.fillRect(36, 55, 5, 18);
   g.font = '700 14px "Noto Sans KR",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
   g.fillText(isTouch ? '일시정지' : '일시정지 Esc', 50, 64);
   if (now < 0 && state === 'play') {
-    g.font = '400 56px "Black Han Sans",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f1fbf6';
+    g.font = '400 56px "Black Han Sans",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = TH.ink;
     g.fillText(now < -1.1 ? 'READY' : 'GO!', cx, H * .42);
   }
 }
 function drawNote(x, y, w, h, col){
-  g.fillStyle = col; rr(x, y - h / 2, w, h, Math.min(6, h / 2)); g.fill();
+  const sp = noteSprite(set.skin, col, w, h, dpr);
+  g.drawImage(sp, x - sp.px, y - sp.ph / 2, sp.pw, sp.ph);
+}
+// 노트 그림을 모양·색·크기별로 한 번만 그려 두고 복사해서 씁니다 (패드에서도 가볍게)
+function noteSprite(skin, col, w, h, sc){
+  w = Math.round(w); h = Math.round(h);
+  const key = skin + col + w + 'x' + h + '@' + sc;
+  let c = spriteCache.get(key);
+  if (c) return c;
+  if (spriteCache.size > 300) spriteCache.clear();
+  const pad = 10, big = skin === 'circle' || skin === 'star' ? Math.max(h * 1.7, 22) : h;
+  const pw = w + pad * 2, ph = Math.max(h, big) + pad * 2;
+  c = document.createElement('canvas'); c.width = Math.ceil(pw * sc); c.height = Math.ceil(ph * sc);
+  c.pw = pw; c.ph = ph; c.px = pad;
+  const q = c.getContext('2d'); q.scale(sc, sc);
+  const x = pad, y = ph / 2 - h / 2, cx = pad + w / 2, cy = ph / 2;
+  const path = (r) => { q.beginPath(); const rr2 = Math.min(r, h / 2, w / 2); q.moveTo(x + rr2, y); q.arcTo(x + w, y, x + w, y + h, rr2); q.arcTo(x + w, y + h, x, y + h, rr2); q.arcTo(x, y + h, x, y, rr2); q.arcTo(x, y, x + w, y, rr2); q.closePath(); };
+  const shine = (y0, y1) => { const gr = q.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.5, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(0,0,0,.18)'); return gr; };
+  if (skin === 'flat') { q.fillStyle = col; path(3); q.fill(); }
+  else if (skin === 'soft') { q.fillStyle = col; path(h * .45); q.fill(); q.fillStyle = shine(y, y + h); path(h * .45); q.fill(); }
+  else if (skin === 'pill') { q.fillStyle = col; path(h); q.fill(); q.fillStyle = shine(y, y + h); path(h); q.fill(); q.fillStyle = 'rgba(255,255,255,.7)'; q.fillRect(x + h * .6, cy - 1, w - h * 1.2, 2); }
+  else if (skin === 'gem') {
+    const i = Math.min(h * .9, w * .2);
+    q.beginPath(); q.moveTo(x + i, y); q.lineTo(x + w - i, y); q.lineTo(x + w, cy); q.lineTo(x + w - i, y + h); q.lineTo(x + i, y + h); q.lineTo(x, cy); q.closePath();
+    q.fillStyle = col; q.fill(); q.fillStyle = shine(y, y + h); q.fill();
+    q.fillStyle = 'rgba(255,255,255,.35)'; q.beginPath(); q.moveTo(x + i, y); q.lineTo(x + w - i, y); q.lineTo(x + w - i * 1.6, cy); q.lineTo(x + i * 1.6, cy); q.closePath(); q.fill();
+  }
+  else if (skin === 'circle') {
+    q.fillStyle = hexA(col, .35); path(h * .5); q.fill();
+    const r = big / 2; q.beginPath(); q.arc(cx, cy, r, 0, Math.PI * 2); q.fillStyle = col; q.fill();
+    const gr = q.createRadialGradient(cx - r * .35, cy - r * .35, r * .1, cx, cy, r); gr.addColorStop(0, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fill();
+  }
+  else if (skin === 'star') {
+    q.fillStyle = hexA(col, .3); path(h * .5); q.fill();
+    const R = big / 2, r = R * .48; q.beginPath();
+    for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rad = k % 2 ? r : R; q.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); }
+    q.closePath(); q.lineJoin = 'round'; q.fillStyle = col; q.fill(); q.lineWidth = 2; q.strokeStyle = 'rgba(255,255,255,.6)'; q.stroke();
+  }
+  else if (skin === 'neon') {
+    q.shadowColor = col; q.shadowBlur = 10; q.lineWidth = 3; q.strokeStyle = col; path(h * .5); q.stroke();
+    q.shadowBlur = 0; q.fillStyle = hexA(col, .18); q.fill(); q.fillStyle = 'rgba(255,255,255,.85)'; q.fillRect(x + h * .5, cy - 1, w - h, 2);
+  }
+  else if (skin === 'candy') {
+    path(h * .5); q.fillStyle = col; q.fill(); q.save(); q.clip();
+    q.fillStyle = 'rgba(255,255,255,.45)'; for (let sx = x - h * 2; sx < x + w + h; sx += h * 1.1) { q.beginPath(); q.moveTo(sx, y + h); q.lineTo(sx + h * .5, y + h); q.lineTo(sx + h * 1.5, y); q.lineTo(sx + h, y); q.closePath(); q.fill(); }
+    q.restore(); q.fillStyle = shine(y, y + h); path(h * .5); q.fill();
+  }
+  spriteCache.set(key, c);
+  return c;
 }
 const hexCache = {};
 function hexA(c, a){
@@ -1661,6 +1778,7 @@ requestAnimationFrame(draw);
 
 /* ---------- 입력 ---------- */
 addEventListener('keydown', e => {
+  if (lookOpen) { if (e.code === 'Escape') { e.preventDefault(); closeLook(); } return; }
   if (!$('help').classList.contains('hidden')) { if (e.code === 'Escape' || (e.code === 'Enter' && e.target.tagName !== 'SUMMARY')) { e.preventDefault(); closeHelp(); } return; }
   if (state === 'rec') {
     if (e.code === 'Escape') { e.preventDefault(); stopRec(); return; }
@@ -1733,7 +1851,7 @@ function renderMenu(){
   set.diff = songDiff(set.song);
   for (const b of $('kmode').children) b.setAttribute('aria-pressed', +b.dataset.k === set.K);
   const keys = KEYMAPS[set.K];
-  $('keyguide').innerHTML = keys.map((k, i) => { const c = laneColor(i, set.K); return `<kbd class="${c === '#ff5d73' ? 'c' : c === '#d8ff3e' ? 'l' : ''}">${KEYNAME(k)}</kbd>`; }).join('');
+  $('keyguide').innerHTML = keys.map((k, i) => { const c = laneColor(i, set.K); return `<kbd class="${c === TH.coral ? 'c' : c === TH.lime ? 'l' : ''}">${KEYNAME(k)}</kbd>`; }).join('');
   $('songs').innerHTML = SONGS.map((S, i) => {
     if (S.yt) {
       const n = getYtChart(S, set.K).length, A = getYtAutoInfo(S);
@@ -1760,7 +1878,7 @@ function renderMenu(){
   $('speed').value = set.speed; $('speedv').textContent = (+set.speed).toFixed(1);
   $('offset').value = set.offset; $('offsetv').textContent = (set.offset > 0 ? '+' : '') + set.offset + 'ms';
   $('hitsnd').checked = set.hitsnd;
-  $('keysnd').checked = set.keysnd; $('lite').checked = set.lite; $('fps').checked = set.fps;
+  $('keysnd').checked = set.keysnd; $('lite').checked = set.lite; $('fps').checked = set.fps; $('impact').checked = set.impact; lookLabel();
   save();
 }
 $('kmode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { set.K = +b.dataset.k; renderMenu(); } });
@@ -1788,6 +1906,46 @@ $('helpbtn').addEventListener('click', openHelp);
 $('helpbtn2').addEventListener('click', openHelp);
 document.querySelectorAll('.help details').forEach(d => d.addEventListener('toggle', () => { if (d.open) document.querySelectorAll('.help details').forEach(o => { if (o !== d) o.open = false; }); }));
 $('helpclose').addEventListener('click', closeHelp);
+/* 꾸미기 화면 */
+let lookOpen = false;
+function lookLabel(){ $('lookcur').textContent = `지금: ${(THEMES[set.theme] || THEMES.teal).name} · ${SKINS[set.skin] || SKINS.soft}`; }
+function renderLook(){
+  $('themegrid').innerHTML = Object.entries(THEMES).map(([id, t]) => `<button data-theme="${id}" aria-pressed="${id === set.theme}" style="background:${t.bg};color:${t.ink};border-color:${t.line}"><span class="sw"><i style="background:${t.panel}"></i><i style="background:${t.ink}"></i><i style="background:${t.coral}"></i><i style="background:${t.lime}"></i></span>${esc(t.name)}</button>`).join('');
+  $('skingrid').innerHTML = Object.entries(SKINS).map(([id, n]) => `<button data-skin="${id}" aria-pressed="${id === set.skin}"><canvas width="220" height="96" data-pv="${id}"></canvas>${esc(n)}</button>`).join('');
+  for (const c of $('skingrid').querySelectorAll('canvas')) {
+    const q = c.getContext('2d'); q.fillStyle = TH.deep; q.fillRect(0, 0, 220, 96);
+    [TH.ink, TH.coral, TH.lime].forEach((col, i) => { const sp = noteSprite(c.dataset.pv, col, 60, 18, 1); q.drawImage(sp, 10 + i * 68 - sp.px, 48 - sp.ph / 2 + (i - 1) * 14, sp.pw, sp.ph); });
+  }
+  lookLabel();
+}
+function openLook(){ lookOpen = true; renderLook(); show('look'); $('look').scrollTop = 0; requestAnimationFrame(drawLookPv); }
+function closeLook(){ lookOpen = false; show('menu'); renderMenu(); }
+function drawLookPv(ts){
+  if (!lookOpen) return;
+  requestAnimationFrame(drawLookPv);
+  const c = $('lookpv'), q = c.getContext('2d'), W2 = 320, H2 = 220, K = 4, lw = 56, x0 = (W2 - lw * K) / 2, jy = 170;
+  q.fillStyle = TH.bg; q.fillRect(0, 0, W2, H2);
+  q.fillStyle = TH.deep; q.fillRect(x0, 0, lw * K, H2);
+  q.fillStyle = hexA(TH.line, .7); for (let i = 1; i < K; i++) q.fillRect(x0 + i * lw - .5, 0, 1, H2);
+  const t = (ts || 0) / 1000;
+  for (let i = 0; i < 6; i++) {
+    const lane = [0, 2, 1, 3, 2, 0][i], y = ((t * 110 + i * 48) % 240) - 30;
+    const col = laneColor(lane, K), sp = noteSprite(set.skin, col, lw - 8, 14, 1);
+    q.drawImage(sp, x0 + lane * lw + 4 - sp.px, y - sp.ph / 2, sp.pw, sp.ph);
+  }
+  q.fillStyle = TH.lime; q.beginPath(); q.roundRect ? q.roundRect(x0 - 4, jy - 3, lw * K + 8, 6, 3) : q.rect(x0 - 4, jy - 3, lw * K + 8, 6); q.fill();
+  for (let i = 0; i < K; i++) { q.fillStyle = TH.panel; q.beginPath(); q.roundRect ? q.roundRect(x0 + i * lw + 5, jy + 12, lw - 10, 32, 10) : q.rect(x0 + i * lw + 5, jy + 12, lw - 10, 32); q.fill(); }
+}
+$('lookbtn').addEventListener('click', openLook);
+$('lookclose').addEventListener('click', closeLook);
+$('look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.theme) { set.theme = b.dataset.theme; applyTheme(); resize(); }
+  else if (b.dataset.skin) set.skin = b.dataset.skin;
+  else return;
+  save(); renderLook();
+});
+$('impact').addEventListener('change', e => { set.impact = e.target.checked; save(); });
 $('full').addEventListener('click', () => {
   const no = () => { $('full').textContent = '여기서는 전체화면을 쓸 수 없어요'; };
   try {

@@ -103,6 +103,7 @@ button:active{transform:scale(.95)}
 .ytbar .grip{flex:1;cursor:grab;padding:0 6px;white-space:nowrap;overflow:hidden;height:100%;display:flex;align-items:center}
 #ytwrap.locked .grip{cursor:default;opacity:.6}
 .ytbar button{min-width:26px;height:28px;padding:0 5px;border-radius:8px;font-size:12px!important;background:#21535e;color:#f1fbf6;font-size:13px;font-weight:700;border:0}
+@media(max-width:519px){#ytwrap [data-yp],#ytgrip,#ytsize{display:none}}
 .ytbar button[aria-pressed="true"]{background:#d8ff3e;color:#09222a}
 .song .seg button:disabled{opacity:.4}
 .song .seg.adj button{min-height:36px;font-size:13px}
@@ -179,7 +180,7 @@ window.addEventListener('error', function (e) {
     <button class="full" id="full">전체화면으로 보기</button>
     <button class="full" id="share">🔗 친구에게 링크 보내기</button>
     <p class="hint" id="sharemsg"></p>
-    <p class="hint" style="opacity:.6">버전 2026-12-22 01:45</p>
+    <p class="hint" style="opacity:.6">버전 2026-12-22 01:58</p>
     <p class="hint">키보드로도 고를 수 있어요. 4·5·6 키 모드, ↑↓ 곡, ←→ 그 곡의 난이도, Enter 시작, 게임 중 Esc 일시정지.</p>
    </div>
   </div>
@@ -1049,17 +1050,19 @@ function geom(K){
   const lw = Math.min(isTouch ? 180 : 92, (aw * .94) / K);
   const fx = (aw - lw * K) / 2;
   const jy = H * .82;
-  const pps = H * (.44 + .12 * set.speed);
-  return {lw, fx, jy, pps, top: d && d.side === 't' ? d.h : 0};
+  const top = d && d.side === 't' ? d.h : 0;
+  // 칸이 영상 아래에서 시작하면, 노트가 보이는 시간이 평소와 같도록 속도를 맞춥니다 (모든 칸 같은 속도)
+  const pps = H * (.44 + .12 * set.speed) * (top ? (jy - top) / jy : 1);
+  return {lw, fx, jy, pps, top};
 }
 let lastDock = '';
-const YT_BOX = () => ({w: set.ytbig ? 356 : 240, h: 236});
+const YT_BOX = () => ({w: set.ytbig ? 356 : (innerWidth < 520 ? 200 : 240), h: 236});
 function ytDock(){
   if (set.ytFree || !ytPlayer) return null;
   const S = SONGS[set.song];
   if (!S || !S.yt || !(state === 'play' || state === 'rec' || state === 'pause')) return null;
   const b = YT_BOX();
-  return W >= H ? {side: 'r', w: b.w + 24} : {side: 't', h: b.h + 16};
+  return W >= H ? {side: 'r', w: b.w + 24} : {side: 't', h: b.h + 14};
 }
 function rr(x, y, w, h, r){
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
@@ -1299,6 +1302,7 @@ function adjAuto(kind){
   renderMenu();
 }
 function startRec(mode){
+  set.ytFree = false;
   const S = SONGS[set.song];
   if (!S || !S.yt || !ytPlayer) return;
   initAudio();
@@ -1350,6 +1354,7 @@ function recRelease(lane){
 }
 function stopMusic(){ if (G && G.yt && ytPlayer) { try { ytPlayer.pauseVideo(); } catch(e) {} } if (G && G.src) { try { G.src.stop(); } catch(e) {} G.src.disconnect(); G.src = null; } }
 function startGame(){
+  set.ytFree = false;
   const S0 = SONGS[set.song];
   if (S0 && S0.yt && (!ytPlayer || !makeChart(S0, set.diff, set.K).length)) { $('ytmsg').textContent = '먼저 채보 만들기로 노트를 만들어 주세요.'; show('menu'); state = 'menu'; return; }
   initAudio();
@@ -1525,7 +1530,8 @@ function ytSecShow(open){
 }
 /* 유튜브 화면: 끌어서 옮기기, 왼쪽/오른쪽 위, 크기, 고정 (위치는 기억) */
 function ytPlace(preset){
-  const w = $('ytwrap'), bw = set.ytbig ? 356 : 240, bh = 236;
+  const w = $('ytwrap'), bw = YT_BOX().w, bh = 236;
+  $('ytbox').style.width = bw + 'px';
   w.classList.toggle('big', !!set.ytbig);
   w.classList.toggle('locked', !!set.ytlock);
   $('ytlock').setAttribute('aria-pressed', !!set.ytlock); $('ytlock').textContent = set.ytlock ? '고정됨' : '고정';
@@ -1533,7 +1539,7 @@ function ytPlace(preset){
   const vw = innerWidth, vh = innerHeight;
   const dk = ytDock();
   if (dk && !preset) {
-    const x = dk.side === 'r' ? vw - bw - 12 : (vw - bw) / 2, y = dk.side === 'r' ? Math.max(12, (vh * .82 - bh) / 2) : 8;
+    const x = dk.side === 'r' ? vw - bw - 12 : vw - bw - 8, y = dk.side === 'r' ? Math.max(12, (vh * .82 - bh) / 2) : 6;
     w.style.left = x + 'px'; w.style.top = y + 'px'; $('ytdock').setAttribute('aria-pressed', true); return;
   }
   $('ytdock').setAttribute('aria-pressed', false);
@@ -1555,6 +1561,7 @@ function ytPlace(preset){
     e.preventDefault(); e.stopPropagation();
     const r = $('ytwrap').getBoundingClientRect();
     drag = {id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top};
+    if (innerWidth < 520) { drag = null; return; }
     set.ytFree = true;
     $('ytgrip').setPointerCapture(e.pointerId);
   });
@@ -1568,7 +1575,7 @@ function ytPlace(preset){
   $('ytwrap').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'ytdock') { set.ytFree = false; set.ytlock = false; ytPlace(); }
-    else if (b.dataset.yp) { set.ytlock = false; set.ytFree = true; ytPlace(b.dataset.yp); }
+    else if (b.dataset.yp) { if (innerWidth < 520) return; set.ytlock = false; set.ytFree = true; ytPlace(b.dataset.yp); }
     else if (b.id === 'ytsize') { set.ytbig = !set.ytbig; ytPlace(); }
     else if (b.id === 'ytlock') { set.ytlock = !set.ytlock; ytPlace(); }
     save();
@@ -1602,9 +1609,10 @@ function draw(ts){
   // 배경 줄무늬
   if (set.lite) { g.fillStyle = TH.bg; g.fillRect(0, 0, W, H); } else g.drawImage(bgCanvas, 0, 0, W, H);
   // 필드
-  g.fillStyle = TH.deep; g.fillRect(x0, 0, lw * K, H);
+  g.fillStyle = TH.deep; g.fillRect(x0, fTop, lw * K, H - fTop);
   g.fillStyle = hexA(TH.line, .7);
-  for (let i = 0; i <= K; i++) g.fillRect(x0 + i * lw - (i % K ? .5 : 1), 0, i % K ? 1 : 2, H);
+  for (let i = 0; i <= K; i++) g.fillRect(x0 + i * lw - (i % K ? .5 : 1), fTop, i % K ? 1 : 2, H - fTop);
+  if (fTop) { g.fillStyle = TH.line; g.fillRect(0, fTop - 2, W, 2); }
   // 누름 빛기둥
   for (let i = 0; i < K; i++) {
     const a = pressed[i] ? .32 : Math.max(0, .32 - (pn - (beam[i] || -1e9)) / 500);
@@ -1740,19 +1748,19 @@ function draw(ts){
     g.globalAlpha = age > 400 ? 1 - (age - 400) / 200 : 1;
     g.font = `400 ${Math.round(Math.min(46, lw * K * .14) * sc)}px "Black Han Sans",sans-serif`;
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = JUDGE[pop.k].c; g.fillText(JUDGE[pop.k].t, cx, H * .42);
+    g.fillStyle = JUDGE[pop.k].c; g.fillText(JUDGE[pop.k].t, cx, fTop + (jy - fTop) * .51);
     g.globalAlpha = 1;
   }
   if (G.combo >= 2) {
     g.font = `400 ${Math.round(Math.min(64, lw * K * .2))}px "Black Han Sans",sans-serif`;
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(241,251,246,.9)';
-    g.fillText(G.combo, cx, H * .3);
+    g.fillText(G.combo, cx, fTop + (jy - fTop) * .37);
     g.font = '700 13px "Noto Sans KR",sans-serif'; g.fillStyle = G.combo >= 100 ? TH.coral : G.combo >= 50 ? TH.lime : TH.dim;
-    g.fillText(G.combo >= 100 ? 'FEVER ×2 · COMBO' : G.combo >= 50 ? 'FEVER · COMBO' : 'COMBO', cx, H * .3 - 40);
+    g.fillText(G.combo >= 100 ? 'FEVER ×2 · COMBO' : G.combo >= 50 ? 'FEVER · COMBO' : 'COMBO', cx, fTop + (jy - fTop) * .37 - 40);
   }
   // 체력 게이지 (필드 오른쪽 세로 막대)
   {
-    const gx = Math.min(x0 + lw * K + 12, W - 16), gy = 70, gh = jy - gy, gw = 10;
+    const gx = Math.min(x0 + lw * K + 12, W - 16), gy = Math.max(70, fTop + 26), gh = jy - gy, gw = 10;
     const lf = G.life / 100;
     const hurt = pn - G.hurt < 250;
     g.fillStyle = hurt ? '#5a2633' : TH.panel; rr(gx, gy, gw, gh, 5); g.fill();
@@ -1766,7 +1774,7 @@ function draw(ts){
   g.fillStyle = TH.lime; g.fillRect(0, 0, W * clamp(now / G.lastEnd, 0, 1), 5);
   g.textBaseline = 'top';
   g.font = '400 30px "Black Han Sans",sans-serif'; g.textAlign = 'right'; g.fillStyle = TH.ink;
-  g.fillText(score().toLocaleString('ko-KR'), W - 16, 16);
+  if (fTop) { g.textAlign = 'left'; g.fillText(score().toLocaleString('ko-KR'), 16, 96); } else g.fillText(score().toLocaleString('ko-KR'), W - 16, 16);
   g.font = '700 14px "Noto Sans KR",sans-serif'; g.textAlign = 'left'; g.fillStyle = TH.dim;
   g.fillText(`${G.S.name} · ${G.K}키 · ${DIFFS[set.diff]}`, 16, 18);
   // 일시정지 버튼 (터치용, 마우스로도 누를 수 있음)
@@ -1776,7 +1784,7 @@ function draw(ts){
   g.fillText(isTouch ? '일시정지' : '일시정지 Esc', 50, 64);
   if (now < 0 && state === 'play') {
     g.font = '400 56px "Black Han Sans",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = TH.ink;
-    g.fillText(now < -1.1 ? 'READY' : 'GO!', cx, H * .42);
+    g.fillText(now < -1.1 ? 'READY' : 'GO!', cx, fTop + (jy - fTop) * .51);
   }
 }
 function drawNote(x, y, w, h, col){

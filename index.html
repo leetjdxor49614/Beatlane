@@ -200,7 +200,7 @@ window.addEventListener('error', function (e) {
    <ul><li>링크를 붙여 넣고 <b>불러오기</b> → <b>✨ 자동 생성</b></li>
    <li>마이크가 영상 소리를 16초 듣고 빠르기를 찾아요. 스피커 소리를 크게, 이어폰은 빼기</li>
    <li>마이크가 안 되면 <b>✋ 직접 박자 치기</b>로 박자에 맞춰 8번 이상 치기</li>
-   <li>멜로디가 아니라 <b>박자</b>를 따라 노트가 생겨요. 어긋나면 <b>BPM ±</b>, <b>노트 일찍/늦게</b>, <b>반 박 밀기</b></li></ul></details>
+   <li>멜로디가 아니라 <b>박자</b>를 따라 노트가 생겨요. 노트가 너무 적거나 많으면 <b>빠르기 ×2 / ½</b>, 어긋나면 <b>BPM ±</b>, <b>노트 일찍/늦게</b>, <b>반 박 밀기</b></li></ul></details>
   <details><summary>유튜브 곡 직접 만들기</summary>
    <ul><li><b>● 직접 만들기</b>를 누르고 노래에 맞춰 칸을 치기 (길게 누르면 롱노트)</li>
    <li><b>■ 녹화 끝</b> → <b>▶ 내 채보</b>로 플레이</li></ul></details>
@@ -1155,7 +1155,7 @@ function fitTaps(ts){
   const a = (sy - b * sx) / N;
   let bpm = 60 / b;
   let beat = b;
-  while (bpm < 75) { bpm *= 2; beat /= 2; }
+  while (bpm < 100) { bpm *= 2; beat /= 2; }
   while (bpm > 200) { bpm /= 2; beat *= 2; }
   return {bpm: Math.round(bpm * 10) / 10, beat, t0: a};
 }
@@ -1168,10 +1168,11 @@ function getYtAuto(S, diff, K){
   const R = rng(h + K * 7 + diff * 101);
   const pick = a => a[Math.floor(R() * a.length)];
   // 마디 안 16분 위치 (0~15). 난이도별 리듬 모음
+  // 박자에 맞춰 누르는 맛이 나도록 촘촘하게 (쉬움 8분 위주, 보통 8분+16분, 어려움 16분 연타)
   const PAT = [
-    {calm: [[0,8],[0,8,12],[0,4,8]], main: [[0,4,8,12],[0,4,8],[0,8,12],[0,4,12]], peak: [[0,4,8,12],[0,4,8,12],[0,6,8,12]]},
-    {calm: [[0,4,8,12],[0,8,12],[0,4,8,14]], main: [[0,2,4,8,10,12],[0,4,6,8,12,14],[0,3,6,8,12],[0,4,8,10,12]], peak: [[0,2,4,6,8,10,12,14],[0,2,4,8,10,12,14],[0,4,6,8,10,12,14]]},
-    {calm: [[0,4,6,8,12,14],[0,3,6,8,12],[0,4,8,10,12]], main: [[0,2,4,6,8,10,12,14],[0,2,3,4,6,8,10,12,14],[0,3,6,8,10,12,14],[0,2,4,6,8,11,12,14]], peak: [[0,2,4,5,6,8,10,12,13,14],[0,1,2,4,6,8,9,10,12,14],[0,2,4,6,8,10,12,13,14,15]]}
+    {calm: [[0,4,8,12],[0,4,8,10,12],[0,2,4,8,12]], main: [[0,2,4,8,10,12],[0,4,6,8,12,14],[0,2,4,6,8,12],[0,4,8,10,12,14]], peak: [[0,2,4,6,8,10,12,14],[0,2,4,8,10,12,14],[0,4,6,8,10,12,14]]},
+    {calm: [[0,2,4,8,10,12],[0,4,6,8,12,14],[0,3,6,8,12,14]], main: [[0,2,4,6,8,10,12,14],[0,2,3,4,6,8,10,12,14],[0,3,6,8,10,12,14],[0,2,4,6,8,10,11,12,14]], peak: [[0,2,4,5,6,8,10,12,13,14],[0,1,2,4,6,8,9,10,12,14],[0,2,4,6,8,10,12,13,14,15]]},
+    {calm: [[0,2,4,6,8,10,12,14],[0,2,3,4,6,8,10,11,12,14],[0,3,6,8,10,12,14]], main: [[0,1,2,4,5,6,8,10,12,13,14],[0,2,3,4,6,7,8,10,11,12,14],[0,2,4,5,6,8,9,10,12,14,15]], peak: [[0,1,2,3,4,6,8,9,10,11,12,14],[0,2,3,4,5,6,8,10,11,12,13,14],[0,1,2,4,5,6,8,9,10,12,13,14,15]]}
   ][diff];
   const SEC = ['calm', 'main', 'main', 'peak', 'calm', 'main', 'peak', 'peak', 'main', 'calm', 'main', 'peak'];
   const cand = [];
@@ -1250,7 +1251,9 @@ async function finishMic(chunks, got, vt0){
     const beat = an.beat, abs = vt0 + an.phase, bar = beat * 4;
     // 영상 처음 쪽으로 마디 단위로 거슬러 올라가 첫 박 위치를 정함
     const t0 = abs - Math.floor(Math.max(0, abs - 1) / bar) * bar;
-    const f = {bpm: Math.round(an.bpm * 10) / 10, beat, t0, by: 'mic'};
+    let fb = an.bpm, fbeat = beat;
+    if (fb < 100) { fb *= 2; fbeat /= 2; }
+    const f = {bpm: Math.round(fb * 10) / 10, beat: fbeat, t0, by: 'mic'};
     try { localStorage.setItem('bitlane:ytauto:' + S.vid, JSON.stringify(f)); } catch(e) {}
     S.charts = {};
     $('ytmsg').textContent = `박자를 찾았어요: 약 ${Math.round(f.bpm)} BPM. 자동 쉬움·보통·어려움으로 해 보고, 어긋나면 아래 조절 버튼으로 맞추세요.`;
@@ -1264,6 +1267,8 @@ function adjAuto(kind){
   if (kind === 'b-' || kind === 'b+') { A.bpm = Math.round((A.bpm + (kind === 'b+' ? .5 : -.5)) * 10) / 10; A.beat = 60 / A.bpm; }
   if (kind === 'o-' || kind === 'o+') A.t0 += kind === 'o+' ? .02 : -.02;
   if (kind === 'h') { A.t0 += A.beat / 2; }
+  if (kind === 'x2' && A.bpm < 260) { A.bpm *= 2; A.beat /= 2; }
+  if (kind === 'x½' && A.bpm > 60) { A.bpm /= 2; A.beat *= 2; }
   try { localStorage.setItem('bitlane:ytauto:' + S.vid, JSON.stringify(A)); } catch(e) {}
   S.charts = {};
   $('ytmsg').textContent = `자동 채보 박자: ${A.bpm} BPM, 첫 박 ${A.t0.toFixed(2)}초`;
@@ -1873,7 +1878,7 @@ function renderMenu(){
       <em>채보<b>만들기</b></em></button>
       <div class="seg"><button data-s="${i}" data-rec="make">● 직접 만들기<small>박자에 맞춰 직접 치기</small></button><button data-s="${i}" data-rec="mic">✨ 자동 생성<small>마이크로 박자·빠르기 찾기</small></button><button data-s="${i}" data-rec="tap">✋ 직접 박자 치기<small>마이크가 안 될 때</small></button></div>
       <div class="seg"><button data-s="${i}" data-play="my"${n ? '' : ' disabled'}>▶ 내 채보<small>${n ? '노트 ' + n : '없음'}</small></button>${DIFFS.map((nm, k) => `<button class="${'enh'[k]}" data-s="${i}" data-play="${k}"${A ? '' : ' disabled'}>▶ 자동 ${nm}<small>${A ? '노트 ' + getYtAuto(S, k, set.K).length : '없음'}</small></button>`).join('')}</div>
-      ${A ? `<div class="seg adj"><button data-s="${i}" data-adj="b-">BPM −</button><button data-s="${i}" data-adj="b+">BPM +</button><button data-s="${i}" data-adj="o-">노트 일찍</button><button data-s="${i}" data-adj="o+">노트 늦게</button><button data-s="${i}" data-adj="h">반 박 밀기</button></div>` : ''}
+      ${A ? `<div class="seg adj"><button data-s="${i}" data-adj="x2">빠르기 ×2</button><button data-s="${i}" data-adj="x½">빠르기 ½</button><button data-s="${i}" data-adj="b-">BPM −</button><button data-s="${i}" data-adj="b+">BPM +</button><button data-s="${i}" data-adj="o-">노트 일찍</button><button data-s="${i}" data-adj="o+">노트 늦게</button><button data-s="${i}" data-adj="h">반 박 밀기</button></div>` : ''}
     </div>`;
     }
     const d = songDiff(i);

@@ -71,6 +71,7 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
 .sw{display:flex;gap:4px}.sw i{width:18px;height:28px;border-radius:7px;display:block}
 button{transition:transform .14s cubic-bezier(.3,1.5,.5,1),background-color .2s,border-color .2s,box-shadow .2s}
 button:active{transform:scale(.95)}
+.ver{display:inline-block;vertical-align:middle;margin-left:6px;padding:4px 10px;border-radius:999px;background:var(--panel);border:2px solid var(--line);color:var(--dim);font:700 13px/1.2 "Noto Sans KR",sans-serif;letter-spacing:0}
 .card.help{max-width:640px;text-align:start;margin:auto}
 .help h2{color:var(--lime);font-size:17px;margin:18px 0 6px}
 .help p,.help li{margin:4px 0;color:var(--ink)}
@@ -146,7 +147,7 @@ window.addEventListener('error', function (e) {
 <div id="ytwrap" hidden><div class="ytbar"><span class="grip" id="ytgrip" title="끌어서 옮기기">⠿</span><button id="ytdock" aria-pressed="true" title="칸 옆 자리에 붙이기">붙이기</button><button data-yp="l" title="왼쪽 위로">◤</button><button data-yp="r" title="오른쪽 위로">◥</button><button id="ytsize" title="크기">크게</button><button id="ytlock" aria-pressed="false" title="고정">고정</button></div><div id="ytbox"><div id="ytplayer"></div></div></div>
 <section id="menu" class="screen">
  <div class="box">
-  <div class="top"><h1>비트 <b>레인</b></h1><button class="helpbtn" id="helpbtn">게임 설명</button></div>
+  <div class="top"><h1>비트 <b>레인</b> <span class="ver verbadge"></span></h1><button class="helpbtn" id="helpbtn">게임 설명</button></div>
   <p class="sub">떨어지는 노트를 판정선에서 맞추세요. 롱노트는 끝까지 누르고 있어야 합니다.</p>
   <div class="grid">
    <div>
@@ -183,7 +184,7 @@ window.addEventListener('error', function (e) {
     <button class="full" id="full">전체화면으로 보기</button>
     <button class="full" id="share">🔗 친구에게 링크 보내기</button>
     <p class="hint" id="sharemsg"></p>
-    <p class="hint" style="opacity:.6">버전 2026-12-22 02:24</p>
+    <p class="hint" style="opacity:.7">게임 버전 <span class="verbadge"></span></p>
     <p class="hint">키보드로도 고를 수 있어요. 4·5·6 키 모드, ↑↓ 곡, ←→ 그 곡의 난이도, Enter 시작, 게임 중 Esc 일시정지.</p>
    </div>
   </div>
@@ -193,6 +194,7 @@ window.addEventListener('error', function (e) {
 <section id="help" class="screen hidden">
  <div class="card help">
   <h1>게임 설명</h1>
+  <p class="tip">게임 버전 <b class="verbadge"></b> · 이 숫자가 바뀌면 새 버전이에요</p>
   <div class="quick"><b>빠른 시작</b>
    <ol><li>키 모드와 곡, 난이도를 고르고 <b>시작</b></li><li>노트가 노란 판정선에 닿을 때 그 칸을 누르기</li><li>긴 노트는 끝까지 누르고 있기</li></ol></div>
   <p class="tip">궁금한 제목을 누르면 설명이 열려요.</p>
@@ -258,6 +260,7 @@ window.addEventListener('error', function (e) {
 <section id="pause" class="screen hidden">
  <div class="card">
   <h1>일시정지</h1>
+  <p class="tip" style="opacity:.7">게임 버전 <span class="verbadge"></span></p>
   <div class="btns">
    <button class="p" id="resume">계속하기 (Esc)</button>
    <button id="retry1">처음부터 (R)</button>
@@ -2033,6 +2036,9 @@ $('lite').addEventListener('change', e => { set.lite = e.target.checked; save();
 $('fps').addEventListener('change', e => { set.fps = e.target.checked; save(); });
 $('start').addEventListener('click', startGame);
 $('ytload').addEventListener('click', () => loadYouTube($('yturl').value));
+// 게임 버전 (고칠 때마다 바뀜)
+const BUILD = 'v2026-12-22 02:30';
+document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });
 ytSecShow(!!set.ytOpen);
 // 친구에게 링크 보내기: 공유 창이 있으면 쓰고, 없으면 주소를 복사합니다

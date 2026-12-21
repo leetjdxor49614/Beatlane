@@ -172,7 +172,7 @@ window.addEventListener('error', function (e) {
     <div class="songs" id="songs"></div>
     <button class="full" id="loadbtn">내 음악 불러오기 (mp3·m4a)</button>
     <input type="file" id="loadfile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" hidden>
-    <p class="hint" id="loadmsg">내 기기에 있는 음악 파일로 노트를 자동으로 만들어요. 파일은 이 기기 밖으로 나가지 않아요.</p>
+    <p class="hint" id="loadmsg">내 기기에 있는 음악 파일로 노트를 자동으로 만들어요. 불러온 음악은 이 기기에서만 쓰이고 다른 사람에게 공유되지 않아요.</p>
     <button class="full" id="yttoggle" aria-expanded="false">📺 유튜브로 하기 열기</button>
     <div id="ytsec" hidden>
     <div class="ytrow"><input id="yturl" type="url" inputmode="url" placeholder="유튜브 링크를 붙여 넣으세요" autocomplete="off"><button id="ytload">불러오기</button></div>
@@ -182,7 +182,7 @@ window.addEventListener('error', function (e) {
     <button class="full" id="full">전체화면으로 보기</button>
     <button class="full" id="share">🔗 친구에게 링크 보내기</button>
     <p class="hint" id="sharemsg"></p>
-    <p class="hint" style="opacity:.6">버전 2026-12-22 02:10</p>
+    <p class="hint" style="opacity:.6">버전 2026-12-22 02:16</p>
     <p class="hint">키보드로도 고를 수 있어요. 4·5·6 키 모드, ↑↓ 곡, ←→ 그 곡의 난이도, Enter 시작, 게임 중 Esc 일시정지.</p>
    </div>
   </div>
@@ -205,7 +205,8 @@ window.addEventListener('error', function (e) {
    <li>콤보 50부터 FEVER! 판정선이 빛나요</li></ul></details>
   <details><summary>내 음악 불러오기</summary>
    <ul><li>기기의 mp3·m4a를 고르면 노트가 자동으로 만들어져요</li>
-   <li>파일은 기기 밖으로 나가지 않아요</li></ul></details>
+   <li>불러온 음악은 이 기기에서만 쓰이고 다른 사람에게 공유되지 않아요. 저장도 안 돼서 새로고침하면 다시 골라야 해요</li>
+   <li>친구에게 보내는 링크에는 게임만 들어 있어요. 친구는 자기 기기의 음악을 직접 불러와야 해요</li></ul></details>
   <details><summary>유튜브 곡 자동 생성</summary>
    <ul><li>메뉴의 <b>📺 유튜브로 하기 열기</b>를 누르면 링크 칸이 나와요. 유튜브 영상 창은 유튜브 곡을 골랐을 때만 보여요</li>
    <li>링크를 붙여 넣고 <b>불러오기</b> → <b>✨ 자동 생성</b></li>

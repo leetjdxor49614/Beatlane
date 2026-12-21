@@ -96,7 +96,7 @@ button:active{transform:scale(.95)}
 #ytsec .ytrow{margin-top:10px}
 #ytwrap.mini{left:12px!important;top:auto!important;bottom:12px;transform:scale(.45);transform-origin:left bottom;opacity:.85}
 #ytwrap.mini .ytbar{display:none}
-#ytwrap.dockt .ytbar{display:none}
+#ytwrap .ytbar{display:none!important}
 #ytwrap.dockt{border-radius:12px}
 #ytbox{width:240px;height:200px}
 #ytwrap.big #ytbox{width:356px;height:200px}
@@ -182,7 +182,7 @@ window.addEventListener('error', function (e) {
     <button class="full" id="full">전체화면으로 보기</button>
     <button class="full" id="share">🔗 친구에게 링크 보내기</button>
     <p class="hint" id="sharemsg"></p>
-    <p class="hint" style="opacity:.6">버전 2026-12-22 02:05</p>
+    <p class="hint" style="opacity:.6">버전 2026-12-22 02:10</p>
     <p class="hint">키보드로도 고를 수 있어요. 4·5·6 키 모드, ↑↓ 곡, ←→ 그 곡의 난이도, Enter 시작, 게임 중 Esc 일시정지.</p>
    </div>
   </div>
@@ -217,7 +217,6 @@ window.addEventListener('error', function (e) {
    <li><b>■ 녹화 끝</b> → <b>▶ 내 채보</b>로 플레이</li></ul></details>
   <details><summary>유튜브 화면 자리</summary>
    <ul><li>게임 중엔 영상이 따로 자리를 잡아 노트를 가리지 않아요. 가로 화면은 칸 오른쪽, 세로 화면은 맨 위에 넓게 나오고 그 아래부터 게임이에요</li>
-   <li>가로 화면에선 영상 위 막대 ⠿를 끌거나 ◤◥로 옮길 수 있고, <b>붙이기</b>를 누르면 다시 제자리로 가요</li>
    <li>오리지널 곡이나 내 음악을 할 땐 영상이 아예 안 보여요</li></ul></details>
   <details><summary>꾸미기 (테마·노트 모양·타격감)</summary>
    <ul><li>메뉴의 <b>🎨 테마 · 노트 모양 바꾸기</b>에서 화면 색과 노트 그림을 골라요. 위 미리보기로 바로 확인</li>
@@ -1058,9 +1057,9 @@ function geom(K){
   return {lw, fx, jy, pps, top};
 }
 let lastDock = '', hudY = 0;
-const YT_BOX = () => ({w: set.ytbig ? 356 : (innerWidth < 520 ? 200 : 240), h: 236});
+const YT_BOX = () => ({w: innerWidth < 520 ? 200 : 240, h: 200});
 function ytDock(){
-  if (set.ytFree || !ytPlayer) return null;
+  if (!ytPlayer) return null;
   const S = SONGS[set.song];
   if (!S || !S.yt || !(state === 'play' || state === 'rec' || state === 'pause')) return null;
   const b = YT_BOX();
@@ -1536,7 +1535,7 @@ function ytSecShow(open){
 }
 /* 유튜브 화면: 끌어서 옮기기, 왼쪽/오른쪽 위, 크기, 고정 (위치는 기억) */
 function ytPlace(preset){
-  const w = $('ytwrap'), bw = YT_BOX().w, bh = 236;
+  const w = $('ytwrap'), bw = YT_BOX().w, bh = 200;
   $('ytbox').style.width = bw + 'px';
   w.classList.toggle('big', !!set.ytbig);
   w.classList.toggle('locked', !!set.ytlock);

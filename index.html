@@ -63,7 +63,7 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
 .lookbtn{width:100%;min-height:56px;border-radius:16px;background:var(--panel);border:2px solid var(--line);font-weight:800;font-size:17px;text-align:left;padding:8px 16px}
 .lookbtn small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
 .card.look{max-width:640px;margin:auto}
-#lookpv{position:static;display:block;margin:8px auto 4px;width:320px;max-width:100%;height:auto;border-radius:18px;background:var(--deep)}
+#lookpv{position:sticky;top:0;z-index:2;box-shadow:0 8px 20px rgba(0,0,0,.35);display:block;margin:8px auto 4px;width:320px;max-width:100%;height:auto;border-radius:18px;background:var(--deep)}
 .lookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:6px 0 4px}
 .lookgrid button{border-radius:16px;border:2px solid var(--line);background:var(--deep);padding:10px 8px;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .lookgrid button[aria-pressed=true]{border-color:var(--lime);box-shadow:0 0 0 3px color-mix(in srgb,var(--lime) 35%,transparent)}
@@ -157,6 +157,7 @@ window.addEventListener('error', function (e) {
     <div class="keys" id="keyguide"></div>
     <h2>꾸미기</h2>
     <div class="lookrow"><button id="lookbtn" class="lookbtn">🎨 테마 · 노트 모양 바꾸기<small id="lookcur"></small></button></div>
+    <div class="lookrow" style="margin-top:8px"><button id="fxbtn" class="lookbtn">💥 타격 이펙트 바꾸기<small id="fxcur"></small></button></div>
     <label class="chk"><input id="impact" type="checkbox" checked> 타격감: 칠 때 버튼이 통통 튀고 빛나요 (진동 포함)</label>
     <h2>설정</h2>
     <label class="row"><span>노트 속도</span><input id="speed" type="range" min="1" max="10" step="0.5" value="3"><span id="speedv">3.0</span></label>
@@ -182,7 +183,7 @@ window.addEventListener('error', function (e) {
     <button class="full" id="full">전체화면으로 보기</button>
     <button class="full" id="share">🔗 친구에게 링크 보내기</button>
     <p class="hint" id="sharemsg"></p>
-    <p class="hint" style="opacity:.6">버전 2026-12-22 02:16</p>
+    <p class="hint" style="opacity:.6">버전 2026-12-22 02:24</p>
     <p class="hint">키보드로도 고를 수 있어요. 4·5·6 키 모드, ↑↓ 곡, ←→ 그 곡의 난이도, Enter 시작, 게임 중 Esc 일시정지.</p>
    </div>
   </div>
@@ -221,6 +222,7 @@ window.addEventListener('error', function (e) {
    <li>오리지널 곡이나 내 음악을 할 땐 영상이 아예 안 보여요</li></ul></details>
   <details><summary>꾸미기 (테마·노트 모양·타격감)</summary>
    <ul><li>메뉴의 <b>🎨 테마 · 노트 모양 바꾸기</b>에서 화면 색과 노트 그림을 골라요. 위 미리보기로 바로 확인</li>
+   <li><b>💥 타격 이펙트 바꾸기</b>에서 칠 때 나오는 효과를 골라요: 물결 링, 불꽃, 별, 꽃잎, 번개, 픽셀, 빛만, 끄기</li>
    <li><b>타격감</b>을 켜면 칠 때 버튼이 통통 튀고 빛나요. 안드로이드는 살짝 진동도 와요</li></ul></details>
   <details><summary>설정</summary>
    <ul><li><b>노트 속도</b>: 내려오는 빠르기 (모든 칸 같은 속도)</li>
@@ -247,6 +249,8 @@ window.addEventListener('error', function (e) {
   <div class="lookgrid" id="themegrid"></div>
   <h2>노트 모양</h2>
   <div class="lookgrid" id="skingrid"></div>
+  <h2 id="fxhead">타격 이펙트</h2>
+  <div class="lookgrid" id="fxgrid"></div>
   <div class="btns"><button class="p" id="lookclose">완료</button></div>
  </div>
 </section>
@@ -332,6 +336,52 @@ function applyTheme(){
 /* 노트 모양 */
 const SKINS = {soft: '말랑 바 (기본)', pill: '캡슐', gem: '보석', circle: '동그라미', star: '별', neon: '네온', candy: '사탕', flat: '납작 바'};
 const spriteCache = new Map();
+/* 타격 이펙트 */
+const HITFX = {ring: '물결 링 (기본)', spark: '불꽃', star: '별 터짐', petal: '꽃잎', bolt: '번개', pixel: '픽셀', flash: '빛만 번쩍', none: '끄기'};
+if (!HITFX[set.hitfx]) set.hitfx = 'ring';
+// k: 0→1 진행도, seed: 효과마다 조금씩 다르게. 매 프레임 계산만 하고 배열을 만들지 않아 가볍습니다
+function drawHit(q, kind, cx, cy, lw, k, c, seed){
+  const e = 1 - (1 - k) * (1 - k) * (1 - k), a = 1 - k;
+  if (kind === 'none' || kind === 'flash' || kind === 'spark') {
+    if (kind === 'flash' || kind === 'spark') { q.fillStyle = hexA('#ffffff', .5 * a * a); q.beginPath(); q.ellipse(cx, cy, lw * (.5 + e * .2), lw * .22, 0, 0, Math.PI * 2); q.fill(); }
+    return;
+  }
+  if (kind === 'ring') {
+    q.strokeStyle = hexA(c, a); q.lineWidth = 5 * a + 1; const s = lw * (.4 + e * .45);
+    q.beginPath(); q.ellipse(cx, cy, s, s * .45, 0, 0, Math.PI * 2); q.stroke();
+    if (k < .5) { q.strokeStyle = hexA('#ffffff', .6 * (1 - k * 2)); q.lineWidth = 2; q.beginPath(); q.ellipse(cx, cy, s * .6, s * .27, 0, 0, Math.PI * 2); q.stroke(); }
+  } else if (kind === 'star') {
+    q.fillStyle = hexA(c, a);
+    for (let i = 0; i < 6; i++) {
+      const ang = -Math.PI / 2 + (i - 2.5) * .45 + seed, d = lw * (.15 + e * .9), x = cx + Math.cos(ang) * d, y = cy + Math.sin(ang) * d * .9, R = lw * .12 * (1 - k * .5);
+      q.beginPath(); for (let j = 0; j < 10; j++) { const t2 = -Math.PI / 2 + j * Math.PI / 5 + k * 3, r2 = j % 2 ? R * .45 : R; q.lineTo(x + Math.cos(t2) * r2, y + Math.sin(t2) * r2); } q.closePath(); q.fill();
+    }
+  } else if (kind === 'petal') {
+    for (let i = 0; i < 7; i++) {
+      const ang = -Math.PI / 2 + (i - 3) * .5 + seed * .7, d = lw * (.1 + e * .8), x = cx + Math.cos(ang) * d + Math.sin(k * 6 + i) * 6, y = cy + Math.sin(ang) * d + k * k * lw * .6;
+      q.save(); q.translate(x, y); q.rotate(ang + k * 4 + i); q.fillStyle = hexA(i % 2 ? '#ffc0d4' : c, a * .9);
+      q.beginPath(); q.ellipse(0, 0, lw * .09, lw * .045, 0, 0, Math.PI * 2); q.fill(); q.restore();
+    }
+  } else if (kind === 'bolt') {
+    if (k > .7) return;
+    const fl = (Math.floor(k * 20) % 2) ? .5 : 1;
+    q.strokeStyle = hexA('#ffffff', a * fl); q.lineWidth = 3; q.lineJoin = 'round';
+    for (let b = 0; b < 2; b++) {
+      q.beginPath(); let x = cx + (b ? lw * .2 : -lw * .15), y = cy;
+      q.moveTo(x, y);
+      for (let j = 1; j <= 5; j++) { x += Math.sin(seed * 9 + j * 7 + b * 3) * lw * .18; y -= lw * .28; q.lineTo(x, y); }
+      q.stroke();
+    }
+    q.strokeStyle = hexA(c, a * fl * .6); q.lineWidth = 7; q.stroke();
+  } else if (kind === 'pixel') {
+    const n = 4, sz = Math.max(4, lw * .07);
+    for (let i = 0; i < n * 2; i++) {
+      const ang = Math.PI + (i + .5) * Math.PI / (n * 2), d = lw * (.15 + Math.floor(e * 4) / 4 * .7);
+      q.fillStyle = hexA(i % 2 ? '#ffffff' : c, a > .3 ? 1 : a / .3);
+      q.fillRect(Math.round((cx + Math.cos(ang) * d) / sz) * sz, Math.round((cy + Math.sin(ang) * d * .8) / sz) * sz, sz, sz);
+    }
+  }
+}
 
 /* ---------- 난수 ---------- */
 function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -1434,7 +1484,7 @@ const kp = [], hitT = [];
 function burst(lane, c){
   hitT[lane] = performance.now();
   if (set.impact && navigator.vibrate) { try { navigator.vibrate(12); } catch(e) {} }
-  if (set.lite || !set.impact) return;
+  if (set.lite || !set.impact || !(set.hitfx === 'ring' || set.hitfx === 'spark')) return;
   const {lw, fx: x0, jy} = geom(G.K);
   const x = x0 + lane * lw + lw / 2, n = G.combo >= 50 ? 14 : 8;
   for (let i = 0; i < n; i++) { const a = Math.PI + Math.random() * Math.PI, v = 160 + Math.random() * 320; sparks.push({x, y: jy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: performance.now(), c}); }
@@ -1447,7 +1497,7 @@ function judge(kind, lane){
   G.cnt[kind]++;
   G.sum += J.w;
   if (kind === 'miss') G.combo = 0;
-  else { G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); if (lane !== undefined) { fx.push({lane, t:performance.now(), c:J.c}); burst(lane, J.c); } }
+  else { G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); if (lane !== undefined) { fx.push({lane, t:performance.now(), c:J.c, s:Math.random() * 6}); burst(lane, J.c); } }
   pop = {k:kind, t:performance.now()};
   if (G.life <= 0) finish(true);
 }
@@ -1742,9 +1792,8 @@ function draw(ts){
     const k = (pn - f.t) / 320, e = 1 - (1 - k) * (1 - k) * (1 - k);
     const cx = x0 + f.lane * lw + lw / 2;
     if (!set.impact) { g.fillStyle = hexA(f.c, .3 * (1 - k)); g.fillRect(x0 + f.lane * lw + 2, jy - 30, lw - 4, 30); continue; }
-    g.strokeStyle = hexA(f.c, 1 - k); g.lineWidth = 5 * (1 - k) + 1;
-    const s = lw * (.4 + e * .45);
-    rr(cx - s, jy - s * .45, s * 2, s * .9, s * .45); g.stroke();
+    drawHit(g, set.hitfx, cx, jy, lw, k, f.c, f.s || 0);
+    if (set.hitfx === 'none') continue;
     if (!set.lite && k < .6) { const a = .3 * (1 - k / .6), gl = g.createLinearGradient(0, jy, 0, jy - H * .35); gl.addColorStop(0, hexA(f.c, a)); gl.addColorStop(1, hexA(f.c, 0)); g.fillStyle = gl; g.fillRect(x0 + f.lane * lw + 2, jy - H * .35, lw - 4, H * .35); }
   }
   // FPS 표시
@@ -2002,7 +2051,7 @@ document.querySelectorAll('.help details').forEach(d => d.addEventListener('togg
 $('helpclose').addEventListener('click', closeHelp);
 /* 꾸미기 화면 */
 let lookOpen = false;
-function lookLabel(){ $('lookcur').textContent = `지금: ${(THEMES[set.theme] || THEMES.teal).name} · ${SKINS[set.skin] || SKINS.soft}`; }
+function lookLabel(){ $('lookcur').textContent = `지금: ${(THEMES[set.theme] || THEMES.teal).name} · ${SKINS[set.skin] || SKINS.soft}`; $('fxcur').textContent = `지금: ${HITFX[set.hitfx]}`; }
 function renderLook(){
   $('themegrid').innerHTML = Object.entries(THEMES).map(([id, t]) => `<button data-theme="${id}" aria-pressed="${id === set.theme}" style="background:${t.bg};color:${t.ink};border-color:${t.line}"><span class="sw"><i style="background:${t.panel}"></i><i style="background:${t.ink}"></i><i style="background:${t.coral}"></i><i style="background:${t.lime}"></i></span>${esc(t.name)}</button>`).join('');
   $('skingrid').innerHTML = Object.entries(SKINS).map(([id, n]) => `<button data-skin="${id}" aria-pressed="${id === set.skin}"><canvas width="220" height="96" data-pv="${id}"></canvas>${esc(n)}</button>`).join('');
@@ -2010,6 +2059,7 @@ function renderLook(){
     const q = c.getContext('2d'); q.fillStyle = TH.deep; q.fillRect(0, 0, 220, 96);
     [TH.ink, TH.coral, TH.lime].forEach((col, i) => { const sp = noteSprite(c.dataset.pv, col, 60, 18, 1); q.drawImage(sp, 10 + i * 68 - sp.px, 48 - sp.ph / 2 + (i - 1) * 14, sp.pw, sp.ph); });
   }
+  $('fxgrid').innerHTML = Object.entries(HITFX).map(([id, n]) => `<button data-hitfx="${id}" aria-pressed="${id === set.hitfx}">${esc(n)}</button>`).join('');
   lookLabel();
 }
 function openLook(){ lookOpen = true; renderLook(); show('look'); $('look').scrollTop = 0; requestAnimationFrame(drawLookPv); }
@@ -2029,13 +2079,18 @@ function drawLookPv(ts){
   }
   q.fillStyle = TH.lime; q.beginPath(); q.roundRect ? q.roundRect(x0 - 4, jy - 3, lw * K + 8, 6, 3) : q.rect(x0 - 4, jy - 3, lw * K + 8, 6); q.fill();
   for (let i = 0; i < K; i++) { q.fillStyle = TH.panel; q.beginPath(); q.roundRect ? q.roundRect(x0 + i * lw + 5, jy + 12, lw - 10, 32, 10) : q.rect(x0 + i * lw + 5, jy + 12, lw - 10, 32); q.fill(); }
+  // 타격 이펙트 미리보기: 0.55초마다 한 칸씩
+  const step = Math.floor(t / .55), k = (t / .55) % 1, ln = [0, 2, 1, 3][step % 4];
+  if (k < .58) drawHit(q, set.hitfx, x0 + ln * lw + lw / 2, jy, lw, k / .58, laneColor(ln, K), step % 6);
 }
 $('lookbtn').addEventListener('click', openLook);
+$('fxbtn').addEventListener('click', () => { openLook(); requestAnimationFrame(() => $('fxhead').scrollIntoView({block: 'center'})); });
 $('lookclose').addEventListener('click', closeLook);
 $('look').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.theme) { set.theme = b.dataset.theme; applyTheme(); resize(); }
   else if (b.dataset.skin) set.skin = b.dataset.skin;
+  else if (b.dataset.hitfx) set.hitfx = b.dataset.hitfx;
   else return;
   save(); renderLook();
 });

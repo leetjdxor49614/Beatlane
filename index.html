@@ -110,6 +110,7 @@ button:active{transform:scale(.95)}
 .ytbar button[aria-pressed="true"]{background:#d8ff3e;color:#09222a}
 .song .seg button:disabled{opacity:.4}
 .song .seg.adj button{min-height:36px;font-size:13px}
+.ytmore{margin-top:8px}.ytmore summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--dim);padding:6px 2px;min-height:36px}
 .full{margin-top:12px;width:100%;min-height:48px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-weight:700}
 .go:active{transform:translateY(4px);box-shadow:0 2px 0 #b8324a}
 .hint{color:var(--dim);font-size:14px;margin-top:12px}
@@ -178,7 +179,7 @@ window.addEventListener('error', function (e) {
     <button class="full" id="yttoggle" aria-expanded="false">📺 유튜브로 하기 열기</button>
     <div id="ytsec" hidden>
     <div class="ytrow"><input id="yturl" type="url" inputmode="url" placeholder="유튜브 링크를 붙여 넣으세요" autocomplete="off"><button id="ytload">불러오기</button></div>
-    <p class="hint" id="ytmsg">영상을 불러온 뒤 <b>✨ 자동 생성</b>으로 노트를 자동으로 만들거나, <b>● 직접 만들기</b>로 박자에 맞춰 직접 쳐서 만들어요.</p>
+    <p class="hint" id="ytmsg">링크를 붙여 넣고 <b>불러오기</b>를 누르면 노트가 자동으로 만들어져요. 처음엔 마이크 허용을 눌러 주세요.</p>
     </div>
     <button class="go" id="start">시작</button>
     <button class="full" id="full">전체화면으로 보기</button>
@@ -211,14 +212,13 @@ window.addEventListener('error', function (e) {
    <li>불러온 음악은 이 기기에서만 쓰이고 다른 사람에게 공유되지 않아요. 저장도 안 돼서 새로고침하면 다시 골라야 해요</li>
    <li>친구에게 보내는 링크에는 게임만 들어 있어요. 친구는 자기 기기의 음악을 직접 불러와야 해요</li></ul></details>
   <details><summary>유튜브 곡 자동 생성</summary>
-   <ul><li>메뉴의 <b>📺 유튜브로 하기 열기</b>를 누르면 링크 칸이 나와요. 유튜브 영상 창은 유튜브 곡을 골랐을 때만 보여요</li>
-   <li>링크를 붙여 넣고 <b>불러오기</b> → <b>✨ 자동 생성</b></li>
-   <li>마이크가 영상 소리를 16초 듣고 빠르기를 찾아요. 스피커 소리를 크게, 이어폰은 빼기</li>
-   <li>마이크가 안 되면 <b>✋ 직접 박자 치기</b>로 박자에 맞춰 8번 이상 치기</li>
-   <li>멜로디가 아니라 <b>박자</b>를 따라 노트가 생겨요. 노트가 너무 적거나 많으면 <b>빠르기 ×2 / ½</b>, 어긋나면 <b>BPM ±</b>, <b>노트 일찍/늦게</b>, <b>반 박 밀기</b></li></ul></details>
+   <ul><li><b>📺 유튜브로 하기 열기</b> → 링크 붙여 넣기 → <b>불러오기</b>. 그러면 바로 자동 생성이 시작돼요</li>
+   <li>처음엔 마이크 허용을 눌러 주세요. 영상이 16초 나오는 동안 노래를 듣고 빠르기를 찾아요. 스피커 소리를 크게, 이어폰은 빼기</li>
+   <li>끝나면 <b>▶ 쉬움·보통·어려움</b>을 눌러 바로 플레이</li>
+   <li>노트는 멜로디가 아니라 <b>박자</b>를 따라가요. 안 맞으면 곡 아래 <b>세부 조정</b>에서 빠르기 ×2/½, 노트 일찍/늦게, 다시 듣기, 박자 치기, 직접 만들기를 쓸 수 있어요</li></ul></details>
   <details><summary>유튜브 곡 직접 만들기</summary>
-   <ul><li><b>● 직접 만들기</b>를 누르고 노래에 맞춰 칸을 치기 (길게 누르면 롱노트)</li>
-   <li><b>■ 녹화 끝</b> → <b>▶ 내 채보</b>로 플레이</li></ul></details>
+   <ul><li>곡 아래 <b>세부 조정 → ● 직접 만들기</b>를 누르고 노래에 맞춰 칸을 치기 (길게 누르면 롱노트)</li>
+   <li><b>■ 녹화 끝</b> → 세부 조정의 <b>▶ 내 채보</b>로 플레이</li></ul></details>
   <details><summary>유튜브 화면 자리</summary>
    <ul><li>게임 중엔 영상이 따로 자리를 잡아 노트를 가리지 않아요. 가로 화면은 칸 오른쪽, 세로 화면은 맨 위에 넓게 나오고 그 아래부터 게임이에요</li>
    <li>오리지널 곡이나 내 음악을 할 땐 영상이 아예 안 보여요</li></ul></details>
@@ -1110,7 +1110,7 @@ function geom(K){
   const pps = H * (.44 + .12 * set.speed) * (top ? (jy - top) / jy : 1);
   return {lw, fx, jy, pps, top};
 }
-let lastDock = '', hudY = 0;
+let lastDock = '', hudY = 0, ytMoreOpen = false;
 const YT_BOX = () => ({w: innerWidth < 520 ? 200 : 240, h: 200});
 function ytDock(){
   if (!ytPlayer) return null;
@@ -1182,6 +1182,9 @@ async function loadYouTube(url){
   const id = ytId(url);
   if (!id) { msg.textContent = '유튜브 링크를 알아보지 못했어요. 영상 주소를 통째로 붙여 넣어 주세요.'; return; }
   msg.textContent = '영상을 불러오는 중이에요...';
+  // 자동 생성용 마이크를 버튼을 누른 순간 미리 요청 (이미 만든 채보가 있으면 안 씀)
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('bitlane:ytauto:' + id) || 'null'); } catch(e) {}
+  const micP = saved ? Promise.resolve(null) : getMic().catch(() => null);
   try { await loadYTApi(); }
   catch (e) { msg.textContent = '이 화면에서는 유튜브를 열 수 없어요. claude.ai 안이나 내려받은 파일에서는 막혀 있고, 공개 주소(웹사이트)에서 열어야 해요.'; return; }
   if (ytPlayer) { try { ytPlayer.destroy(); } catch(e) {} }
@@ -1198,9 +1201,13 @@ async function loadYouTube(url){
         const old = SONGS.findIndex(x => x.yt);
         if (old >= 0) SONGS.splice(old, 1);
         SONGS.push(S); set.song = SONGS.length - 1;
-        const n = getYtChart(S, set.K).length;
-        msg.textContent = n ? `불러왔어요. 전에 만든 채보(${n}개 노트)가 있어요. 플레이하거나 다시 만들 수 있어요.` : '불러왔어요. 곡 목록에서 ✨ 자동 생성이나 ● 직접 만들기를 누르세요.';
         renderMenu();
+        if (getYtAutoInfo(S)) { msg.textContent = '불러왔어요. 전에 만든 자동 채보가 있어요. 쉬움·보통·어려움 중 하나를 누르세요.'; return; }
+        // 바로 자동 생성: 영상 소리를 마이크로 16초 듣고 노트를 만듭니다
+        micP.then(stream => {
+          if (stream) startMic(stream);
+          else { makeGuessChart(S); msg.textContent = '마이크를 쓸 수 없어서 박자를 추측해 노트를 만들었어요. 노래와 안 맞을 수 있어요. 마이크를 허용하고 세부 조정의 다시 듣기를 누르거나, ✋ 박자 치기를 써 주세요.'; renderMenu(); }
+        });
       },
       onStateChange: e => { if (e.data === 0) { if (state === 'rec') stopRec(); else if (state === 'play' && G && G.yt) finish(); } },
       onError: e => { msg.textContent = `이 영상은 다른 곳에서 재생하지 못하게 막혀 있어요 (오류 ${e.data}). 다른 영상을 써 주세요.`; }
@@ -1290,14 +1297,26 @@ function getYtAuto(S, diff, K){
 /* 마이크로 박자 찾기: 스피커로 나오는 영상 소리를 마이크로 약 16초 듣고 빠르기와 박자 위치를 찾습니다.
    들은 소리는 분석에만 쓰고 저장하거나 보내지 않습니다. */
 const MIC_SEC = 16;
-async function startMic(){
-  const S = SONGS[set.song];
-  if (!S || !S.yt || !ytPlayer) return;
+function getMic(){
   initAudio();
   if (ac.state !== 'running') ac.resume().catch(() => {});
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); }
-  catch (e) { $('ytmsg').textContent = '마이크를 쓸 수 없어요. 브라우저에서 마이크를 허용하거나, ✋ 직접 박자 치기를 써 주세요.'; return; }
+  return navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+}
+// 마이크를 못 쓸 때: 흔한 애니송 빠르기로 일단 노트를 만들어 둡니다 (노래와 안 맞을 수 있음)
+function makeGuessChart(S){
+  const f = {bpm: 150, beat: .4, t0: 1.5, by: 'guess'};
+  try { localStorage.setItem('bitlane:ytauto:' + S.vid, JSON.stringify(f)); } catch(e) {}
+  S.charts = {};
+}
+async function startMic(pre){
+  const S = SONGS[set.song];
+  if (!S || !S.yt || !ytPlayer) return;
+  let stream = pre && pre.getTracks ? pre : null;
+  if (!stream) {
+    try { stream = await getMic(); }
+    catch (e) { $('ytmsg').textContent = '마이크를 쓸 수 없어요. 브라우저에서 마이크를 허용하거나, ✋ 박자 치기를 써 주세요.'; return; }
+  }
+  initAudio(); if (ac.state !== 'running') ac.resume().catch(() => {});
   startRec('mic');
   const dur = S.built.len, from = dur > 60 ? Math.min(45, dur * .3) : 0;
   ytPlayer.seekTo(from, true); ytPlayer.playVideo();
@@ -1342,7 +1361,7 @@ async function finishMic(chunks, got, vt0){
     const f = {bpm: Math.round(fb * 10) / 10, beat: fbeat, t0, by: 'mic'};
     try { localStorage.setItem('bitlane:ytauto:' + S.vid, JSON.stringify(f)); } catch(e) {}
     S.charts = {};
-    $('ytmsg').textContent = `박자를 찾았어요: 약 ${Math.round(f.bpm)} BPM. 자동 쉬움·보통·어려움으로 해 보고, 어긋나면 아래 조절 버튼으로 맞추세요.`;
+    $('ytmsg').textContent = `박자를 찾았어요: 약 ${Math.round(f.bpm)} BPM. 자동 쉬움·보통·어려움으로 해 보고, 어긋나면 곡 아래 세부 조정으로 맞추세요.`;
   } catch (e) {
     $('ytmsg').textContent = e.message === 'quiet' ? '소리가 거의 안 들렸어요. 스피커 소리를 크게 하고(이어폰은 안 돼요) 조용한 곳에서 다시 해 보세요.' : '박자를 찾지 못했어요. 다시 해 보거나 ✋ 직접 박자 치기를 써 주세요.';
   }
@@ -1728,12 +1747,14 @@ function draw(ts){
     g.restore(); g.save(); // 안내 글자는 영상 자리와 상관없이 보이게
     g.font = '700 16px "Noto Sans KR",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
     g.fillStyle = TH.panel; rr(16, 40 + hudY, 112, 48, 10); g.fill();
-    g.fillStyle = TH.ink; g.fillText('■ 녹화 끝', 30, 64 + hudY);
+    g.fillStyle = TH.ink; g.fillText(rec.mode === 'make' ? '■ 녹화 끝' : '■ 그만하기', 30, 64 + hudY);
     const ry = fTop ? fTop + 16 : 20;
     g.fillStyle = TH.coral;
     if (rec.mode === 'mic') {
       const left = rec.mic ? Math.max(0, Math.ceil((rec.mic.end - pn) / 1000)) : 0;
-      g.fillText(`🎤 박자 듣는 중 · ${left}초 남음 · 스피커 소리를 크게, 조용한 곳에서 (이어폰 X)`, 16, ry);
+      g.fillText(`🎤 자동 생성: 노래 듣는 중 · ${left}초 남음`, 16, ry);
+      g.fillStyle = TH.dim; g.fillText('스피커 소리를 크게, 이어폰은 빼 주세요', 16, ry + 22);
+      if (ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() !== 1) { g.fillStyle = TH.lime; g.fillText('영상이 멈춰 있으면 영상을 눌러 재생해 주세요', 16, ry + 44); }
       const lv = rec.mic && rec.mic.lv || 0;
       g.fillStyle = TH.panel; g.fillRect(x0, jy - 30, lw * K, 14);
       g.fillStyle = lv > .02 ? TH.lime : TH.coral; g.fillRect(x0, jy - 30, lw * K * Math.min(1, lv * 3), 14);
@@ -1994,11 +2015,13 @@ function renderMenu(){
       return `<div class="song${i === set.song ? ' on' : ''}">
       <button class="pick" data-s="${i}" aria-pressed="${i === set.song}">
       <i style="background:linear-gradient(135deg,${S.col[0]} 0 50%,${S.col[1]} 50% 100%)"></i>
-      <span><strong>${esc(S.name)}</strong><small>유튜브 · ${A ? '자동 BPM ' + Math.round(A.bpm) : '자동 채보 없음'} · ${n ? '내 채보 ' + n + '노트' : '내 채보 없음'} · <span style="white-space:nowrap">${fmtLen(S.built.len)}</span></small></span>
-      <em>채보<b>만들기</b></em></button>
-      <div class="seg"><button data-s="${i}" data-rec="make">● 직접 만들기<small>박자에 맞춰 직접 치기</small></button><button data-s="${i}" data-rec="mic">✨ 자동 생성<small>마이크로 박자·빠르기 찾기</small></button><button data-s="${i}" data-rec="tap">✋ 직접 박자 치기<small>마이크가 안 될 때</small></button></div>
-      <div class="seg"><button data-s="${i}" data-play="my"${n ? '' : ' disabled'}>▶ 내 채보<small>${n ? '노트 ' + n : '없음'}</small></button>${DIFFS.map((nm, k) => `<button class="${'enh'[k]}" data-s="${i}" data-play="${k}"${A ? '' : ' disabled'}>▶ 자동 ${nm}<small>${A ? '노트 ' + getYtAuto(S, k, set.K).length : '없음'}</small></button>`).join('')}</div>
+      <span><strong>${esc(S.name)}</strong><small>유튜브 · ${A ? (A.by === 'guess' ? '박자 추측(안 맞을 수 있음)' : '자동 BPM ' + Math.round(A.bpm)) : '자동 생성 중'} · <span style="white-space:nowrap">${fmtLen(S.built.len)}</span></small></span>
+      <em>유튜브<b>자동 채보</b></em></button>
+      <div class="seg">${DIFFS.map((nm, k) => `<button class="${'enh'[k]}" data-s="${i}" data-play="${k}"${A ? '' : ' disabled'}>▶ ${nm}<small>${A ? '노트 ' + getYtAuto(S, k, set.K).length : '자동 생성 중'}</small></button>`).join('')}</div>
+      <details class="ytmore"${ytMoreOpen ? ' open' : ''}><summary>세부 조정 (노트가 안 맞을 때)</summary>
       ${A ? `<div class="seg adj"><button data-s="${i}" data-adj="x2">빠르기 ×2</button><button data-s="${i}" data-adj="x½">빠르기 ½</button><button data-s="${i}" data-adj="b-">BPM −</button><button data-s="${i}" data-adj="b+">BPM +</button><button data-s="${i}" data-adj="o-">노트 일찍</button><button data-s="${i}" data-adj="o+">노트 늦게</button><button data-s="${i}" data-adj="h">반 박 밀기</button></div>` : ''}
+      <div class="seg adj"><button data-s="${i}" data-rec="mic">🎤 다시 듣기</button><button data-s="${i}" data-rec="tap">✋ 박자 치기</button><button data-s="${i}" data-rec="make">● 직접 만들기</button><button data-s="${i}" data-play="my"${n ? '' : ' disabled'}>▶ 내 채보${n ? ' ' + n : ''}</button></div>
+      </details>
     </div>`;
     }
     const d = songDiff(i);
@@ -2037,8 +2060,9 @@ $('fps').addEventListener('change', e => { set.fps = e.target.checked; save(); }
 $('start').addEventListener('click', startGame);
 $('ytload').addEventListener('click', () => loadYouTube($('yturl').value));
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-22 02:30';
+const BUILD = 'v2026-12-29 13:20';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
+$('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });
 ytSecShow(!!set.ytOpen);
 // 친구에게 링크 보내기: 공유 창이 있으면 쓰고, 없으면 주소를 복사합니다

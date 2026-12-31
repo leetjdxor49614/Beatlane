@@ -217,6 +217,7 @@ window.addEventListener('error', function (e) {
   <details><summary>터치·키보드 조작</summary>
    <ul><li>패드·폰: 판정선 아래 칸을 손가락으로 누르기. 왼쪽 위 버튼으로 일시정지</li>
    <li><b>끌어치기</b>: 노트가 동시에 내려오면 한 손가락을 누른 채 옆으로 쓸어도 돼요. 어느 칸이든, 왼쪽·오른쪽 어느 방향이든, 여러 칸을 한 번에 지나가도 돼요</li>
+   <li>폰·패드는 화면 크기와 방향에 맞춰 칸·노트 크기가 자동으로 맞춰져요 (돌려도 다시 맞춤)</li>
    <li>4키 <b>DFJK</b> · 5키 <b>DF Space JK</b> · 6키 <b>SDF JKL</b></li>
    <li><b>Esc</b> 일시정지, <b>R</b> 다시, <b>Q</b> 나가기</li></ul></details>
   <details><summary>🏆 온라인 랭킹</summary>
@@ -2384,7 +2385,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 21:10';
+const BUILD = 'v2026-12-31 21:12';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });

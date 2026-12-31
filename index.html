@@ -1683,7 +1683,7 @@ function finish(failed){
    곡·키 모드·난이도마다 따로 순위표. 닉네임마다 최고 점수 하나만 남깁니다.
    점수는 구글 Firebase(Realtime Database)에 모아 두고, 이 게임을 연 사람 모두가 같은 표를 봅니다.
    지우기·더 낮은 점수로 바꾸기는 Firebase 규칙에서 막혀 있어요. */
-const FB_URL = '__FB_URL__'.replace(/\/+$/, '');
+const FB_URL = 'https://beatlane-dec2e-default-rtdb.asia-southeast1.firebasedatabase.app'.replace(/\/+$/, '');
 const fbReady = () => /^https:\/\/[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/.test(FB_URL);
 const fbKey = x => String(x).replace(/[.#$\[\]\/\x00-\x1f\x7f]/g, '_').slice(0, 200) || '_';
 const rankKey = (S, K, d) => `${S.id}${ytShort(S) ? ':v1' + (ytCutAdj(S) ? 'c' + Math.round(ytCut(S)) : '') : ''}|${K}|${d}`; // 1절만/전체 곡은 순위표가 따로
@@ -2281,7 +2281,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 20:15';
+const BUILD = 'v2026-12-31 20:20';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });

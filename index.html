@@ -26,6 +26,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 h1{font:400 clamp(40px,8vw,64px)/1.05 "Black Han Sans",sans-serif;margin:0;color:var(--ink)}
 h1 b{color:var(--coral);font-weight:400}
 .sub{color:var(--dim);margin:6px 0 22px}.sub+.upnote{margin-top:-14px;font-size:14px}
+.rvform{display:flex;flex-direction:column;gap:10px;text-align:left}.rvl{display:flex;flex-direction:column;gap:4px;font-weight:700}.rvl small{color:var(--dim);font-weight:500}.rvl input,.rvl textarea{font:inherit;font-weight:500;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--deep);color:var(--ink);resize:vertical}.seg.rvstar button{min-height:40px;font-size:13px;padding:4px 2px;letter-spacing:-1px}.rvh{margin:18px 0 8px;text-align:left}.rvlist{list-style:none;margin:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto}.rvlist li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.rvlist .rvtop{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim)}.rvlist b{color:var(--ink)}.rvlist p{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
 h2{font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--dim);margin:20px 0 8px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px}
 .grid.one{grid-template-columns:minmax(0,1fr);max-width:680px;margin:0 auto}
@@ -192,6 +193,7 @@ window.addEventListener('error', function (e) {
     <button class="go" id="start">시작</button>
     <button class="full" id="full">전체화면으로 보기</button>
     <button class="full" id="allrank">🏆 랭킹 보기 (유튜브 곡 포함)</button>
+    <button class="full" id="rvbtn" style="margin-top:8px">💬 후기 남기기 · 보기</button>
     <button class="full" id="share">🔗 친구에게 링크 보내기</button>
     <p class="hint" id="sharemsg"></p>
     <p class="hint" style="opacity:.7">게임 버전 <span class="verbadge"></span></p>
@@ -224,6 +226,9 @@ window.addEventListener('error', function (e) {
    <ul><li><b>⚙️ 게임 설정</b>과 일시정지 화면에서 <b>음악 소리</b>와 <b>타격음</b>을 따로 조절해요 (기억됨)</li>
    <li>음악 소리는 곡, 키음, 내 음악, 유튜브 영상 소리에 모두 적용돼요</li>
    <li>아이폰·아이패드는 유튜브 소리를 기기 볼륨 버튼으로 조절해요</li></ul></details>
+  <details><summary>💬 후기 남기기</summary>
+   <ul><li>메뉴의 <b>💬 후기 남기기 · 보기</b>에서 닉네임과 별점, <b>좋았던 점</b>, <b>아쉬웠던 점</b>을 써서 올려요 (각 300자까지)</li>
+   <li>다른 사람들이 남긴 최근 후기 50개도 같이 보여요. 올린 글은 고치거나 지울 수 없어요</li></ul></details>
   <details><summary>점수·HP·피버</summary>
    <ul><li>정확할수록 PERFECT &gt; GREAT &gt; GOOD. 100만 점 만점, S~D 랭크</li>
    <li>MISS마다 HP가 줄고 0이 되면 실패</li>
@@ -366,6 +371,23 @@ window.addEventListener('error', function (e) {
   <p class="hint" id="bdmsg"></p>
   <ol class="rklist" id="bdlist"></ol>
   <div class="btns"><button id="bdclose">닫기</button></div>
+ </div>
+</section>
+<section id="reviews" class="screen hidden">
+ <div class="card">
+  <h2>💬 플레이 후기</h2>
+  <p class="hint">어느 부분이 좋았고 어느 부분이 아쉬웠는지 남겨 주세요. 모두가 볼 수 있어요.</p>
+  <div class="rvform">
+   <label class="rvl">닉네임 <small>(12자까지)</small><input id="rvnick" maxlength="12" autocomplete="nickname"></label>
+   <div class="rvl">별점<div class="seg rvstar" id="rvstar"></div></div>
+   <label class="rvl">👍 좋았던 점 <small>(300자까지)</small><textarea id="rvgood" maxlength="300" rows="3"></textarea></label>
+   <label class="rvl">🤔 아쉬웠던 점 <small>(300자까지)</small><textarea id="rvbad" maxlength="300" rows="3"></textarea></label>
+   <button class="go" id="rvsend">후기 올리기</button>
+   <p class="hint" id="rvmsg"></p>
+  </div>
+  <h3 class="rvh">최근 후기</h3>
+  <ul class="rvlist" id="rvlist"></ul>
+  <div class="btns"><button id="rvclose">닫기</button></div>
  </div>
 </section>
 <section id="result" class="screen hidden">
@@ -2180,6 +2202,51 @@ $('bdsong').addEventListener('change', e => { bd.song = e.target.value; drawBoar
 $('bdk').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bd.K = +b.dataset.k; drawBoard(); } });
 $('bdd').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bd.d = +b.dataset.d; drawBoard(); } });
 $('allrank').addEventListener('click', () => openBoard(set.song));
+/* 후기(댓글): Firebase reviews 아래에 새 글만 추가(고치기·지우기 불가, 규칙으로 막음). 남이 쓴 글은 글자로만 보여 줌(textContent) */
+let rvStar = 5;
+const rvUrl = () => FB_URL + '/reviews.json';
+function renderRvStar(){ $('rvstar').innerHTML = [1, 2, 3, 4, 5].map(k => `<button data-star="${k}" aria-pressed="${k === rvStar}" aria-label="별 ${k}개">${'★'.repeat(k)}</button>`).join(''); }
+async function loadReviews(){
+  const list = $('rvlist'); list.innerHTML = ''; $('rvmsg').textContent = '';
+  const li0 = document.createElement('li'); li0.textContent = '후기를 불러오는 중…'; list.append(li0);
+  try {
+    const r = await fetch(rvUrl() + '?orderBy=%22$key%22&limitToLast=50', {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '후기 저장소가 아직 준비되지 않았어요' : '불러오지 못했어요 (' + r.status + ')');
+    const data = await r.json() || {};
+    const items = Object.values(data).filter(x => x && typeof x === 'object').sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    list.innerHTML = '';
+    if (!items.length) { const li = document.createElement('li'); li.textContent = '아직 후기가 없어요. 첫 후기를 남겨 주세요!'; list.append(li); return; }
+    for (const x of items) {
+      const li = document.createElement('li'), top = document.createElement('div'), who = document.createElement('b'), when = document.createElement('span');
+      top.className = 'rvtop'; who.textContent = String(x.n || '익명').slice(0, 12) + '  ' + '★'.repeat(clamp(+x.st || 0, 0, 5));
+      when.textContent = x.ts ? new Date(x.ts).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
+      top.append(who, when); li.append(top);
+      for (const [k, lab] of [['g', '👍 '], ['b', '🤔 ']]) if (x[k]) { const p = document.createElement('p'); p.textContent = lab + String(x[k]).slice(0, 300); li.append(p); }
+      list.append(li);
+    }
+  } catch (e) { list.innerHTML = ''; const li = document.createElement('li'); li.textContent = e.message || '불러오지 못했어요'; list.append(li); }
+}
+function openReviews(){ $('rvnick').value = set.nick || ''; renderRvStar(); show('reviews'); $('reviews').scrollTop = 0; loadReviews(); }
+$('rvbtn').addEventListener('click', openReviews);
+$('rvclose').addEventListener('click', () => { show('menu'); renderMenu(); });
+$('rvstar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { rvStar = +b.dataset.star; renderRvStar(); } });
+for (const id of ['rvnick', 'rvgood', 'rvbad']) $(id).addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') $('rvclose').click(); }); // 글 쓰는 중엔 게임 단축키가 안 먹게
+let rvLast = 0;
+$('rvsend').addEventListener('click', async () => {
+  const n = nickOk($('rvnick').value), gd = $('rvgood').value.trim().slice(0, 300), bd = $('rvbad').value.trim().slice(0, 300), msg = $('rvmsg');
+  if (!n) { msg.textContent = '닉네임을 먼저 써 주세요.'; $('rvnick').focus(); return; }
+  if (!gd && !bd) { msg.textContent = '좋았던 점이나 아쉬웠던 점을 하나는 써 주세요.'; $('rvgood').focus(); return; }
+  if (Date.now() - rvLast < 30000) { msg.textContent = '잠깐만요! 후기는 30초에 한 번 올릴 수 있어요.'; return; }
+  $('rvsend').disabled = true; msg.textContent = '올리는 중…';
+  try {
+    const r = await fetch(rvUrl(), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({n, g: gd, b: bd, st: rvStar, ts: Date.now(), v: BUILD})});
+    if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? '후기 저장소가 아직 준비되지 않았어요' : '올리지 못했어요 (' + r.status + ')');
+    set.nick = n; save(); rvLast = Date.now();
+    $('rvgood').value = ''; $('rvbad').value = ''; msg.textContent = '고마워요! 후기를 올렸어요.';
+    loadReviews().then(() => { msg.textContent = '고마워요! 후기를 올렸어요.'; });
+  } catch (e) { msg.textContent = e.message + '. 인터넷 연결을 확인하고 다시 눌러 주세요.'; }
+  $('rvsend').disabled = false;
+});
 // 게임 설정 화면 (키 모드·꾸미기·소리·속도 등)
 $('setbtn').addEventListener('click', () => { show('settings'); $('settings').scrollTop = 0; if (!setPvOn) { setPvOn = true; requestAnimationFrame(setPvLoop); } });
 // 일시정지 중에 연 게임 설정은 닫으면 일시정지 화면으로 돌아가 곡을 이어서 해요. 키 모드는 곡 도중엔 잠금(노트가 달라지므로)
@@ -2199,7 +2266,7 @@ function toMenu(){ if (G && G.yt) { try { if (ytPlayer.setVolume) ytPlayer.setVo
 let helpFrom = 'menu';
 function openHelp(){ helpFrom = state === 'pause' ? 'pause' : 'menu'; document.querySelectorAll('.help details').forEach(d => d.open = false); show('help'); $('help').scrollTop = 0; $('helpclose').focus({preventScroll: true}); }
 function closeHelp(){ show(helpFrom); }
-function show(id){ for (const s of ['menu','pause','result','help','look','board','settings']) $(s).classList.toggle('hidden', s !== id); $('ytwrap').classList.toggle('mini', id !== null); ytVis(); if (id === null) ytPlace(); }
+function show(id){ for (const s of ['menu','pause','result','help','look','board','settings','reviews']) $(s).classList.toggle('hidden', s !== id); $('ytwrap').classList.toggle('mini', id !== null); ytVis(); if (id === null) ytPlace(); }
 // 유튜브 창은 유튜브 곡을 골랐을 때만 보입니다 (오리지널 곡·내 음악일 때는 숨김, 영상도 멈춤)
 function ytVis(){
   const S = SONGS[set.song], on = !!(ytPlayer && S && S.yt);
@@ -2619,6 +2686,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (!$('board').classList.contains('hidden')) { if (e.code === 'Escape') { e.preventDefault(); $('bdclose').click(); } return; }
+  if (!$('reviews').classList.contains('hidden')) { if (e.code === 'Escape') { e.preventDefault(); $('rvclose').click(); } return; }
   if (state === 'rec') {
     if (e.code === 'Escape') { e.preventDefault(); stopRec(); return; }
     const lane = KEYMAPS[rec.K].indexOf(e.code);
@@ -2870,7 +2938,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 22:44';
+const BUILD = 'v2027-01-01 03:15';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('modetabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.mode = b.dataset.mode; renderMenu(); });

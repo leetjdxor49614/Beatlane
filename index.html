@@ -230,8 +230,8 @@ window.addEventListener('error', function (e) {
    <li>친구에게 보내는 링크에는 게임만 들어 있어요. 친구는 자기 기기의 음악을 직접 불러와야 해요</li></ul></details>
   <details><summary>유튜브 곡 자동 생성</summary>
    <ul><li><b>📺 유튜브로 하기 열기</b> → 링크를 붙여 넣기만 하면 바로 자동 생성이 시작돼요 (불러오기 버튼은 다시 시작할 때만)</li>
-   <li>처음엔 마이크 허용을 눌러 주세요. 영상이 16초 나오는 동안 노래를 듣고 빠르기를 찾아요. 스피커 소리를 크게, 이어폰은 빼기</li>
-   <li>끝나면 <b>▶ 쉬움·보통·어려움</b>을 눌러 바로 플레이</li>
+   <li>불러오자마자 노트가 생겨서 <b>▶ 쉬움·보통·어려움</b>을 바로 누를 수 있어요 (처음엔 박자를 추측한 노트)</li>
+   <li>마이크를 허용하면 메뉴 화면 그대로 뒤에서 영상 소리를 16초 듣고 박자를 자동으로 맞춰요. 키를 누를 필요 없어요. 스피커 소리를 크게, 이어폰은 빼기</li>
    <li>노트는 멜로디가 아니라 <b>박자</b>를 따라가요. 안 맞으면 곡 아래 <b>세부 조정</b>에서 빠르기 ×2/½, 노트 일찍/늦게, 다시 듣기, 박자 치기, 직접 만들기를 쓸 수 있어요</li></ul></details>
   <details><summary>유튜브 곡 직접 만들기</summary>
    <ul><li>곡 아래 <b>세부 조정 → ● 직접 만들기</b>를 누르고 노래에 맞춰 칸을 치기 (길게 누르면 롱노트)</li>
@@ -1240,10 +1240,13 @@ async function loadYouTube(url, force){
         SONGS.push(S); set.song = SONGS.length - 1;
         renderMenu();
         if (getYtAutoInfo(S)) { msg.textContent = '불러왔어요. 전에 만든 자동 채보가 있어요. 쉬움·보통·어려움 중 하나를 누르세요.'; return; }
-        // 바로 자동 생성: 영상 소리를 마이크로 16초 듣고 노트를 만듭니다
+        // 1) 바로 노트를 만들어 둡니다 (박자 추측). 마이크를 기다리지 않고 곧장 플레이할 수 있어요.
+        makeGuessChart(S); renderMenu();
+        msg.textContent = '노트를 만들었어요! 바로 쉬움·보통·어려움을 눌러도 돼요. 마이크를 허용하면 뒤에서 영상 소리를 듣고 박자를 자동으로 더 맞춰요 (키 누를 필요 없어요).';
+        // 2) 마이크가 허용되면 영상 소리를 16초 듣고 박자를 다시 맞춥니다 (메뉴에 있을 때만)
         micP.then(stream => {
-          if (stream) startMic(stream);
-          else { makeGuessChart(S); msg.textContent = '마이크를 쓸 수 없어서 박자를 추측해 노트를 만들었어요. 노래와 안 맞을 수 있어요. 마이크를 허용하고 세부 조정의 다시 듣기를 누르거나, ✋ 박자 치기를 써 주세요.'; renderMenu(); }
+          if (stream && state === 'menu' && SONGS[set.song] === S) startMic(stream, true);
+          else { if (stream) stream.getTracks().forEach(t => t.stop()); if (!stream) msg.textContent = '마이크를 쓸 수 없어서 박자를 추측해 노트를 만들었어요. 바로 플레이할 수 있지만, 노래와 박자가 안 맞을 수 있어요.'; }
         });
       },
       onStateChange: e => { if (e.data === 0) { if (state === 'rec') stopRec(); else if (state === 'play' && G && G.yt) finish(); } },
@@ -1345,22 +1348,36 @@ function makeGuessChart(S){
   try { localStorage.setItem('bitlane:ytauto:' + S.vid, JSON.stringify(f)); } catch(e) {}
   S.charts = {};
 }
-async function startMic(pre){
+// bg = true: 메뉴 화면 그대로 두고 뒤에서 조용히 듣기 (링크를 불러올 때). 키를 누를 필요 없음
+async function startMic(pre, bg){
   const S = SONGS[set.song];
   if (!S || !S.yt || !ytPlayer) return;
+  if (rec && rec.mode === 'mic') { closeMic(); rec = null; }
   let stream = pre && pre.getTracks ? pre : null;
   if (!stream) {
     try { stream = await getMic(); }
     catch (e) { $('ytmsg').textContent = '마이크를 쓸 수 없어요. 브라우저에서 마이크를 허용하거나, ✋ 박자 치기를 써 주세요.'; return; }
   }
   initAudio(); if (ac.state !== 'running') ac.resume().catch(() => {});
-  startRec('mic');
+  if (bg) rec = {K: set.K, notes: [], down: new Array(set.K).fill(null), mode: 'mic', taps: [], bg: true};
+  else startRec('mic');
   const dur = S.built.len, from = dur > 60 ? Math.min(45, dur * .3) : 0;
   ytPlayer.seekTo(from, true); ytPlayer.playVideo();
   const src = ac.createMediaStreamSource(stream), sp = ac.createScriptProcessor(4096, 1, 1), z = ac.createGain();
   z.gain.value = 0; src.connect(sp); sp.connect(z); z.connect(ac.destination);
   const chunks = []; let got = 0, vt0 = null;
   rec.mic = {stream, src, sp, z, end: performance.now() + (MIC_SEC + 1.5) * 1000};
+  // 영상이 10초 넘게 재생되지 않으면(자동 재생 막힘 등) 듣기를 그만두고 추측 노트를 그대로 씁니다
+  const myRec = rec, t0w = performance.now();
+  const wd = setInterval(() => {
+    if (rec !== myRec || !rec || rec.mode !== 'mic') { clearInterval(wd); return; }
+    if (vt0 === null && performance.now() - t0w > 10000) {
+      clearInterval(wd); closeMic(); try { ytPlayer.pauseVideo(); } catch(e) {}
+      const wasBg = rec.bg; rec = null; if (!wasBg) { state = 'menu'; show('menu'); }
+      $('ytmsg').textContent = '영상이 재생되지 않아서 박자 듣기를 건너뛰었어요. 추측해서 만든 노트로 바로 할 수 있어요. 더 맞추려면 영상을 한 번 누른 뒤 세부 조정의 🎤 다시 듣기를 눌러 주세요.';
+      renderMenu();
+    }
+  }, 1000);
   sp.onaudioprocess = e => {
     if (!rec || rec.mode !== 'mic') return;
     if (ytPlayer.getPlayerState() !== 1) return;
@@ -1368,6 +1385,7 @@ async function startMic(pre){
     if (vt0 === null) { vt0 = ytNow() - d.length / ac.sampleRate; rec.mic.end = performance.now() + MIC_SEC * 1000; }
     chunks.push(new Float32Array(d)); got += d.length;
     let lv = 0; for (let i = 0; i < d.length; i += 16) lv = Math.max(lv, Math.abs(d[i])); rec.mic.lv = lv;
+    if (rec.bg) $('ytmsg').textContent = `🎤 영상 소리를 듣고 박자를 맞추는 중… ${Math.max(0, Math.ceil(MIC_SEC - got / ac.sampleRate))}초 남음 (지금 바로 플레이해도 돼요)`;
     if (got >= MIC_SEC * ac.sampleRate) finishMic(chunks, got, vt0);
   };
 }
@@ -1380,9 +1398,9 @@ function closeMic(){
 async function finishMic(chunks, got, vt0){
   if (!rec || rec.mode !== 'mic' || rec.busy) return;
   rec.busy = true; closeMic();
-  const S = SONGS[set.song];
+  const S = SONGS[set.song], wasBg = rec.bg;
   try { ytPlayer.pauseVideo(); } catch(e) {}
-  state = 'menu'; show('menu'); rec = null;
+  if (!wasBg) { state = 'menu'; show('menu'); } rec = null;
   $('ytmsg').textContent = '들은 소리로 박자를 계산하는 중이에요...';
   try {
     let peak = 0; for (const c of chunks) for (let i = 0; i < c.length; i += 8) peak = Math.max(peak, Math.abs(c[i]));
@@ -1400,7 +1418,8 @@ async function finishMic(chunks, got, vt0){
     S.charts = {};
     $('ytmsg').textContent = `박자를 찾았어요: 약 ${Math.round(f.bpm)} BPM. 자동 쉬움·보통·어려움으로 해 보고, 어긋나면 곡 아래 세부 조정으로 맞추세요.`;
   } catch (e) {
-    $('ytmsg').textContent = e.message === 'quiet' ? '소리가 거의 안 들렸어요. 스피커 소리를 크게 하고(이어폰은 안 돼요) 조용한 곳에서 다시 해 보세요.' : '박자를 찾지 못했어요. 다시 해 보거나 ✋ 직접 박자 치기를 써 주세요.';
+    if (!getYtAutoInfo(S)) makeGuessChart(S);
+    $('ytmsg').textContent = (e.message === 'quiet' ? '소리가 거의 안 들렸어요(이어폰을 끼면 마이크가 못 들어요). ' : '박자를 찾지 못했어요. ') + '추측해서 만든 노트는 그대로 있어서 바로 할 수 있어요. 더 맞추려면 세부 조정의 🎤 다시 듣기나 ✋ 박자 치기를 써 보세요.';
   }
   renderMenu();
 }
@@ -1470,6 +1489,7 @@ function recRelease(lane){
 function stopMusic(){ if (G && G.yt && ytPlayer) { try { ytPlayer.pauseVideo(); } catch(e) {} } if (G && G.src) { try { G.src.stop(); } catch(e) {} G.src.disconnect(); G.src = null; } }
 function startGame(){
   set.ytFree = false;
+  if (rec && rec.bg) { closeMic(); rec = null; } // 뒤에서 듣던 중이면 그만두고 지금 노트로 플레이
   const S0 = SONGS[set.song];
   if (S0 && S0.yt && (!ytPlayer || !makeChart(S0, set.diff, set.K).length)) { $('ytmsg').textContent = '먼저 채보 만들기로 노트를 만들어 주세요.'; show('menu'); state = 'menu'; return; }
   initAudio();
@@ -2251,7 +2271,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 19:10';
+const BUILD = 'v2026-12-31 19:30';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });

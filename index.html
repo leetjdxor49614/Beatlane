@@ -221,7 +221,7 @@ window.addEventListener('error', function (e) {
    <ul><li>곡 아래 <b>세부 조정 → ● 직접 만들기</b>를 누르고 노래에 맞춰 칸을 치기 (길게 누르면 롱노트)</li>
    <li><b>■ 녹화 끝</b> → 세부 조정의 <b>▶ 내 채보</b>로 플레이</li></ul></details>
   <details><summary>유튜브 화면 자리</summary>
-   <ul><li>게임 중엔 영상이 따로 자리를 잡아 노트를 가리지 않아요. 가로 화면은 칸 오른쪽, 세로 화면은 맨 위에 넓게 나오고 그 아래부터 게임이에요</li>
+   <ul><li>게임 중엔 영상이 따로 자리를 잡아 노트를 가리지 않아요. 가로 화면(PC)은 칸이 왼쪽, 남은 오른쪽을 영상이 크게 채우고, 세로 화면은 맨 위에 넓게 나오고 그 아래부터 게임이에요</li>
    <li>오리지널 곡이나 내 음악을 할 땐 영상이 아예 안 보여요</li></ul></details>
   <details><summary>꾸미기 (테마·노트 모양·타격감)</summary>
    <ul><li>메뉴의 <b>🎨 테마 · 노트 모양 바꾸기</b>에서 화면 색과 노트 그림을 골라요. 위 미리보기로 바로 확인</li>
@@ -1117,8 +1117,16 @@ function ytDock(){
   if (!ytPlayer) return null;
   const S = SONGS[set.song];
   if (!S || !S.yt || !(state === 'play' || state === 'rec' || state === 'pause')) return null;
-  const b = YT_BOX();
-  if (W >= H) return {side: 'r', w: b.w + 24};
+  if (W >= H) {
+    // 가로(PC·가로 패드): 게임 칸은 왼쪽에 붙이고, 남은 오른쪽을 영상이 꽉 채웁니다 (16:9, 영상 위는 아무것도 덮지 않음)
+    const K = (G && G.K) || (rec && rec.K) || 4;
+    const lw = Math.min(isTouch ? 180 : 92, (W * .55 * .94) / K);
+    const aw = Math.round(lw * K / .94 + 16);
+    const availW = Math.max(200, W - aw - 28), availH = Math.max(200, H - 16);
+    const vw = Math.round(Math.max(200, Math.min(availW, availH * 16 / 9)));
+    const vh = Math.round(Math.max(200, vw * 9 / 16));
+    return {side: 'r', w: W - aw, vx: Math.round(aw + 12 + (availW - vw) / 2), vy: Math.round((H - vh) / 2), vw, vh};
+  }
   // 세로: 영상을 위쪽에 가로로 넓게 (16:9, 최소 200), 그 아래 점수·일시정지 줄, 그 아래부터 게임 칸
   const vh = Math.round(clamp((W - 12) * 9 / 16, 200, Math.max(200, H * .3)));
   const vw = Math.round(Math.max(200, Math.min(W - 12, vh * 16 / 9)));
@@ -1620,8 +1628,8 @@ function ytPlace(preset){
   $('ytsize').textContent = set.ytbig ? '작게' : '크게';
   const vw = innerWidth, vh = innerHeight;
   const dk = ytDock();
-  w.classList.toggle('dockt', !!(dk && dk.side === 't'));
-  if (dk && dk.side === 't') {
+  w.classList.toggle('dockt', !!dk);
+  if (dk) {
     $('ytbox').style.width = dk.vw + 'px'; $('ytbox').style.height = dk.vh + 'px';
     w.style.left = dk.vx + 'px'; w.style.top = dk.vy + 'px'; return;
   }
@@ -2099,7 +2107,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 18:20';
+const BUILD = 'v2026-12-31 18:30';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });

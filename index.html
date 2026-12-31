@@ -117,6 +117,15 @@ button:active{transform:scale(.95)}
 .hint{color:var(--dim);font-size:14px;margin-top:12px}
 .card{max-width:520px;background:var(--panel);border:2px solid var(--line);border-radius:24px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:28px 24px;text-align:center}
 .card h1{font-size:44px}
+.rkbox{margin-top:14px;padding:12px;border-radius:16px;background:rgba(0,0,0,.18);text-align:left}
+.rkrow{display:flex;gap:8px}.rkrow input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:var(--ink);font:inherit}
+.rklist{margin:8px 0 0;padding:0;list-style:none;counter-reset:rk;max-height:280px;overflow-y:auto}
+.rklist li{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;counter-increment:rk}
+.rklist li::before{content:counter(rk);width:24px;font-weight:800;color:var(--dim);text-align:right}
+.rklist li:nth-child(1)::before{color:#ffd54a}.rklist li:nth-child(2)::before{color:#cfd8dc}.rklist li:nth-child(3)::before{color:#e0a06a}
+.rklist li.me{background:color-mix(in srgb,var(--lime) 18%,transparent)}
+.rklist b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rklist small{color:var(--dim)}
+#board h2{margin:0 0 10px}#board .seg{margin-bottom:8px}
 .card .btns{display:grid;gap:10px;margin-top:20px}
 .card .btns button{min-height:52px;border-radius:16px;background:var(--deep);border:2px solid var(--line);font-weight:700;font-size:17px}
 .card .btns button.p{background:var(--coral);border-color:var(--coral);color:#fff}
@@ -205,6 +214,12 @@ window.addEventListener('error', function (e) {
    <li><b>끌어치기</b>: 노트가 동시에 내려오면 한 손가락을 누른 채 옆으로 쓸어도 돼요. 어느 칸이든, 왼쪽·오른쪽 어느 방향이든, 여러 칸을 한 번에 지나가도 돼요</li>
    <li>4키 <b>DFJK</b> · 5키 <b>DF Space JK</b> · 6키 <b>SDF JKL</b></li>
    <li><b>Esc</b> 일시정지, <b>R</b> 다시, <b>Q</b> 나가기</li></ul></details>
+  <details><summary>🏆 온라인 랭킹</summary>
+   <ul><li>판이 끝나면 닉네임을 쓰고 <b>랭킹 등록</b>. 게임을 연 친구 모두가 같은 순위표를 봐요</li>
+   <li>곡 아래 <b>🏆 순위 보기</b>로 키 모드·난이도별 순위를 볼 수 있어요</li>
+   <li>닉네임마다 최고 점수 하나만 남아요. 실패한 판은 못 올려요</li>
+   <li>처음 등록하면 <b>우리 랭킹 방</b>이 생겨요. 메뉴 맨 아래 <b>🔗 친구에게 링크 보내기</b>로 보내야 친구도 같은 표를 봐요</li>
+   <li>유튜브 곡은 기기마다 노트가 조금 다를 수 있어요</li></ul></details>
   <details><summary>점수·HP·피버</summary>
    <ul><li>정확할수록 PERFECT &gt; GREAT &gt; GOOD. 100만 점 만점, S~D 랭크</li>
    <li>MISS마다 HP가 줄고 0이 되면 실패</li>
@@ -272,6 +287,16 @@ window.addEventListener('error', function (e) {
  </div>
 </section>
 
+<section id="board" class="screen hidden">
+ <div class="card">
+  <h2 id="bdtitle">순위</h2>
+  <div class="seg" id="bdk"><button data-k="4">4키</button><button data-k="5">5키</button><button data-k="6">6키</button></div>
+  <div class="seg" id="bdd"><button data-d="0">쉬움</button><button data-d="1">보통</button><button data-d="2">어려움</button></div>
+  <p class="hint" id="bdmsg"></p>
+  <ol class="rklist" id="bdlist"></ol>
+  <div class="btns"><button id="bdclose">닫기</button></div>
+ </div>
+</section>
 <section id="result" class="screen hidden">
  <div class="card">
   <div id="rsong" class="meta"></div>
@@ -280,6 +305,11 @@ window.addEventListener('error', function (e) {
   <div id="rtag"></div>
   <div class="tally" id="rtally"></div>
   <p class="meta" id="rmeta"></p>
+  <div class="rkbox" id="rkbox">
+   <div class="rkrow"><input id="rknick" maxlength="12" placeholder="닉네임 (12자까지)" autocomplete="nickname"><button id="rksend">🏆 랭킹 등록</button></div>
+   <p class="hint" id="rkmsg"></p>
+   <ol class="rklist" id="rklist"></ol>
+  </div>
   <div class="btns">
    <button class="p" id="retry2">다시하기 (Enter)</button>
    <button id="quit2">곡 선택으로 (Esc)</button>
@@ -1601,7 +1631,102 @@ function finish(failed){
   $('rmeta').textContent = `최대 콤보 ${G.maxCombo} · ` + (failed ? '실패한 판은 기록에 남지 않아요' : s > prev ? (prev ? `최고 기록 갱신! (이전 ${prev.toLocaleString('ko-KR')})` : '첫 기록') : `최고 기록 ${prev.toLocaleString('ko-KR')}`);
   show('result');
   renderMenu();
+  rankAfter(failed, s);
 }
+
+/* ---------- 온라인 랭킹 ----------
+   곡·키 모드·난이도마다 따로 순위표. 닉네임마다 최고 점수 하나만 남깁니다.
+   점수는 인터넷의 무료 저장 공간(jsonblob.com)에 모아 두고, 이 게임을 연 사람 모두가 같은 표를 봅니다. */
+// 랭킹 방 번호: 친구가 받은 링크(?r=번호)에 들어 있고, 한 번 열면 이 기기에 기억됩니다.
+// 방이 없으면 결과 화면에서 '우리 랭킹 만들기'로 새로 만들 수 있어요.
+let RANK_ID = '';
+try {
+  const q = new URLSearchParams(location.search).get('r');
+  if (q && /^[A-Za-z0-9-]{6,64}$/.test(q)) localStorage.setItem('bitlane:rank', q);
+  RANK_ID = localStorage.getItem('bitlane:rank') || '';
+} catch(e) {}
+const RANK_API = 'https://jsonblob.com/api/jsonBlob';
+const rankUrl = () => RANK_API + '/' + RANK_ID;
+async function rankCreate(){
+  const r = await fetch(RANK_API, {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify({b: {}})});
+  if (!r.ok) throw new Error('랭킹 만들기 실패 ' + r.status);
+  const loc = r.headers.get('X-jsonblob') || r.headers.get('Location') || '';
+  const id = (loc.match(/([A-Za-z0-9-]{6,64})\/?$/) || [])[1];
+  if (!id) throw new Error('방 번호를 받지 못했어요');
+  RANK_ID = id; try { localStorage.setItem('bitlane:rank', id); } catch(e) {}
+  return id;
+}
+const rankKey = (S, K, d) => `${S.id}|${K}|${d}`;
+let rankCache = null, rankCacheAt = 0, lastRun = null;
+async function rankGet(fresh){
+  if (!RANK_ID) throw Object.assign(new Error('no room'), {noRoom: true});
+  if (!fresh && rankCache && performance.now() - rankCacheAt < 15000) return rankCache;
+  const r = await fetch(rankUrl(), {cache: 'no-store', headers: {Accept: 'application/json'}});
+  if (!r.ok) throw new Error('랭킹 서버 응답 ' + r.status);
+  const j = await r.json();
+  rankCache = j && j.b ? j : {b: {}}; rankCacheAt = performance.now();
+  return rankCache;
+}
+async function rankSubmit(key, e){
+  const db = await rankGet(true);
+  const list = (db.b[key] || []).filter(x => x.n !== e.n);
+  const old = (db.b[key] || []).find(x => x.n === e.n);
+  if (old && old.s >= e.s) return {list: db.b[key], kept: old};
+  list.push(e); list.sort((a, b) => b.s - a.s || a.ts - b.ts);
+  db.b[key] = list.slice(0, 50);
+  const r = await fetch(rankUrl(), {method: 'PUT', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify(db)});
+  if (!r.ok) throw new Error('랭킹 저장 실패 ' + r.status);
+  rankCache = db; rankCacheAt = performance.now();
+  return {list: db.b[key]};
+}
+function rankHTML(list, me){
+  if (!list || !list.length) return '<li><small>아직 아무도 없어요. 첫 기록을 남겨 보세요!</small></li>';
+  return list.slice(0, 30).map(x => `<li class="${x.n === me ? 'me' : ''}"><b>${esc(x.n)}</b><span>${(+x.s).toLocaleString('ko-KR')}</span><small>${esc(x.r || '')}</small></li>`).join('');
+}
+const nickOk = n => n.replace(/\s+/g, ' ').trim().slice(0, 12);
+async function rankAfter(failed, s){
+  const S = G.S, key = rankKey(S, G.K, set.diff);
+  lastRun = failed ? null : {key, s, r: rankOf(s), c: G.cnt.miss === 0 ? (G.cnt.good + G.cnt.great === 0 ? 'AP' : 'FC') : ''};
+  $('rknick').value = set.nick || '';
+  $('rksend').disabled = failed;
+  $('rkmsg').textContent = failed ? '실패한 판은 랭킹에 올릴 수 없어요.' : (S.yt ? '유튜브 곡은 기기마다 노트가 조금 다를 수 있어요. ' : '') + '닉네임을 쓰고 랭킹 등록을 누르세요.';
+  $('rklist').innerHTML = '<li><small>순위 불러오는 중…</small></li>';
+  try { const db = await rankGet(true); $('rklist').innerHTML = rankHTML(db.b[key], set.nick); }
+  catch(e) { $('rklist').innerHTML = e.noRoom ? '<li><small>아직 랭킹 방이 없어요. 랭킹 등록을 누르면 새로 만들어져요.</small></li>' : '<li><small>지금은 순위를 불러올 수 없어요 (인터넷 연결을 확인해 주세요).</small></li>'; }
+}
+$('rksend').addEventListener('click', async () => {
+  if (!lastRun) return;
+  const n = nickOk($('rknick').value);
+  if (!n) { $('rkmsg').textContent = '닉네임을 먼저 써 주세요.'; $('rknick').focus(); return; }
+  set.nick = n; save();
+  $('rksend').disabled = true; $('rkmsg').textContent = '올리는 중…';
+  let made = false;
+  if (!RANK_ID) { try { await rankCreate(); made = true; } catch(e) { $('rkmsg').textContent = '랭킹 방을 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; $('rksend').disabled = false; return; } }
+  try {
+    const res = await rankSubmit(lastRun.key, {n, s: lastRun.s, r: lastRun.r + (lastRun.c ? ' ' + lastRun.c : ''), ts: Date.now()});
+    const pos = res.list.findIndex(x => x.n === n) + 1;
+    $('rkmsg').textContent = (made ? '우리 랭킹 방을 새로 만들었어요! 메뉴 맨 아래 🔗 친구에게 링크 보내기로 링크를 보내야 친구도 같은 순위표를 봐요. ' : '') + (res.kept ? `${n}님의 예전 기록(${res.kept.s.toLocaleString('ko-KR')})이 더 높아서 그대로 뒀어요. 지금 ${pos}등이에요.` : `등록했어요! ${n}님은 ${pos}등이에요.`);
+    $('rklist').innerHTML = rankHTML(res.list, n);
+    lastRun = null;
+  } catch(e) { $('rkmsg').textContent = '등록하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; $('rksend').disabled = false; }
+});
+$('rknick').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('rksend').click(); });
+// 메뉴의 순위 보기
+const bd = {si: 0, K: 4, d: 0};
+function openBoard(si){ bd.si = si; bd.K = set.K; bd.d = songDiff(si); show('board'); drawBoard(true); }
+async function drawBoard(fresh){
+  const S = SONGS[bd.si];
+  $('bdtitle').textContent = '🏆 ' + S.name;
+  for (const b of $('bdk').children) b.setAttribute('aria-pressed', +b.dataset.k === bd.K);
+  for (const b of $('bdd').children) b.setAttribute('aria-pressed', +b.dataset.d === bd.d);
+  $('bdmsg').textContent = S.yt ? '유튜브 곡은 기기마다 노트가 조금 다를 수 있어요.' : '';
+  $('bdlist').innerHTML = '<li><small>불러오는 중…</small></li>';
+  try { const db = await rankGet(fresh); $('bdlist').innerHTML = rankHTML(db.b[rankKey(S, bd.K, bd.d)], set.nick); }
+  catch(e) { $('bdlist').innerHTML = e.noRoom ? '<li><small>아직 랭킹 방이 없어요. 한 판 끝내고 랭킹 등록을 누르면 만들어져요. 친구가 보낸 링크로 열면 친구의 방이 보여요.</small></li>' : '<li><small>지금은 순위를 불러올 수 없어요 (인터넷 연결을 확인해 주세요).</small></li>'; }
+}
+$('bdk').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bd.K = +b.dataset.k; drawBoard(); } });
+$('bdd').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bd.d = +b.dataset.d; drawBoard(); } });
+$('bdclose').addEventListener('click', () => { show('menu'); renderMenu(); });
 
 function pauseGame(){ if (state !== 'play') return; state = 'pause'; if (G.yt) { G.ytPauseAt = performance.now() / 1000; ytPlayer.pauseVideo(); } else ac.suspend(); show('pause'); }
 function resumeGame(){ if (state !== 'pause') return; show(null); if (G.yt) { if (G.ytWait) G.ytWait += performance.now() / 1000 - G.ytPauseAt; else { ytc.off = null; ytPlayer.playVideo(); } G.ytPauseAt = 0; state = 'play'; return; } ac.resume().then(() => { clock.off = null; state = 'play'; }); }
@@ -1609,7 +1734,7 @@ function toMenu(){ state = 'menu'; stopMusic(); if (bus) { bus.disconnect(); bus
 let helpFrom = 'menu';
 function openHelp(){ helpFrom = state === 'pause' ? 'pause' : 'menu'; document.querySelectorAll('.help details').forEach(d => d.open = false); show('help'); $('help').scrollTop = 0; $('helpclose').focus({preventScroll: true}); }
 function closeHelp(){ show(helpFrom); }
-function show(id){ for (const s of ['menu','pause','result','help','look']) $(s).classList.toggle('hidden', s !== id); $('ytwrap').classList.toggle('mini', id !== null); ytVis(); if (id === null) ytPlace(); }
+function show(id){ for (const s of ['menu','pause','result','help','look','board']) $(s).classList.toggle('hidden', s !== id); $('ytwrap').classList.toggle('mini', id !== null); ytVis(); if (id === null) ytPlace(); }
 // 유튜브 창은 유튜브 곡을 골랐을 때만 보입니다 (오리지널 곡·내 음악일 때는 숨김, 영상도 멈춤)
 function ytVis(){
   const S = SONGS[set.song], on = !!(ytPlayer && S && S.yt);
@@ -1964,6 +2089,7 @@ requestAnimationFrame(draw);
 addEventListener('keydown', e => {
   if (lookOpen) { if (e.code === 'Escape') { e.preventDefault(); closeLook(); } return; }
   if (!$('help').classList.contains('hidden')) { if (e.code === 'Escape' || (e.code === 'Enter' && e.target.tagName !== 'SUMMARY')) { e.preventDefault(); closeHelp(); } return; }
+  if (!$('board').classList.contains('hidden')) { if (e.code === 'Escape') { e.preventDefault(); $('bdclose').click(); } return; }
   if (state === 'rec') {
     if (e.code === 'Escape') { e.preventDefault(); stopRec(); return; }
     const lane = KEYMAPS[rec.K].indexOf(e.code);
@@ -2074,6 +2200,7 @@ function renderMenu(){
       <span><strong>${esc(S.name)}</strong><small>유튜브 · ${A ? (A.by === 'guess' ? '박자 추측(안 맞을 수 있음)' : '자동 BPM ' + Math.round(A.bpm)) : '자동 생성 중'} · <span style="white-space:nowrap">${fmtLen(S.built.len)}</span></small></span>
       <em>유튜브<b>자동 채보</b></em></button>
       <div class="seg">${DIFFS.map((nm, k) => `<button class="${'enh'[k]}" data-s="${i}" data-play="${k}"${A ? '' : ' disabled'}>▶ ${nm}<small>${A ? '노트 ' + getYtAuto(S, k, set.K).length : '자동 생성 중'}</small></button>`).join('')}</div>
+      <div class="seg adj"><button data-s="${i}" data-rank="1">🏆 순위 보기</button></div>
       <details class="ytmore"${ytMoreOpen ? ' open' : ''}><summary>세부 조정 (노트가 안 맞을 때)</summary>
       ${A ? `<div class="seg adj"><button data-s="${i}" data-adj="x2">빠르기 ×2</button><button data-s="${i}" data-adj="x½">빠르기 ½</button><button data-s="${i}" data-adj="b-">BPM −</button><button data-s="${i}" data-adj="b+">BPM +</button><button data-s="${i}" data-adj="o-">노트 일찍</button><button data-s="${i}" data-adj="o+">노트 늦게</button><button data-s="${i}" data-adj="h">반 박 밀기</button></div>` : ''}
       <div class="seg adj"><button data-s="${i}" data-rec="mic">🎤 다시 듣기</button><button data-s="${i}" data-rec="tap">✋ 박자 치기</button><button data-s="${i}" data-rec="make">● 직접 만들기</button><button data-s="${i}" data-play="my"${n ? '' : ' disabled'}>▶ 내 채보${n ? ' ' + n : ''}</button></div>
@@ -2088,6 +2215,7 @@ function renderMenu(){
       <span><strong>${esc(S.name)}</strong><small>${esc(S.mood)} · BPM ${S.bpm} · <span style="white-space:nowrap">${fmtLen(composeSong(S).len)}</span></small></span>
       <em>${DIFFS[d]} 최고<b>${best ? rankOf(best) + ' ' + best.toLocaleString('ko-KR') : '없음'}</b></em></button>
       <div class="seg">${DIFFS.map((name, k) => `<button class="${'enh'[k]}" data-s="${i}" data-d="${k}" aria-pressed="${k === d}">${name}<small>Lv ${lvLabel(S, k)} · 노트 ${makeChart(S, k, set.K).length}</small></button>`).join('')}</div>
+      <div class="seg adj"><button data-s="${i}" data-rank="1">🏆 순위 보기</button></div>
     </div>`;
   }).join('');
   $('speed').value = set.speed; $('speedv').textContent = (+set.speed).toFixed(1);
@@ -2100,6 +2228,7 @@ $('kmode').addEventListener('click', e => { const b = e.target.closest('button')
 $('songs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   set.song = +b.dataset.s;
+  if (b.dataset.rank) { openBoard(set.song); return; }
   if (b.dataset.rec) { set.diff = 1; b.dataset.rec === 'mic' ? startMic() : startRec(b.dataset.rec); return; }
   if (b.dataset.adj) { adjAuto(b.dataset.adj); return; }
   if (b.dataset.play) { const S = SONGS[set.song]; if (b.dataset.play === 'my') { S.playSrc = 'my'; set.diff = 1; } else { S.playSrc = 'auto'; set.diff = +b.dataset.play; } S.id = 'yt:' + S.vid + (S.playSrc === 'my' ? ':my' : ''); startGame(); return; }
@@ -2122,18 +2251,19 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 18:45';
+const BUILD = 'v2026-12-31 19:00';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });
 ytSecShow(!!set.ytOpen);
 // 친구에게 링크 보내기: 공유 창이 있으면 쓰고, 없으면 주소를 복사합니다
-const SHARE_URL = 'https://leetjdxor49614.github.io/Beatlane/';
+const SHARE_BASE = 'https://leetjdxor49614.github.io/Beatlane/';
+const shareUrl = () => SHARE_BASE + (RANK_ID ? '?r=' + RANK_ID : '');
 $('share').addEventListener('click', async () => {
-  const data = {title: '비트 레인', text: '내가 만든 리듬게임 비트 레인 해 봐!', url: SHARE_URL};
+  const data = {title: '비트 레인', text: '내가 만든 리듬게임 비트 레인 해 봐!', url: shareUrl()};
   try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(SHARE_URL); $('sharemsg').textContent = '링크를 복사했어요. 메신저에 붙여 넣어 보내세요: ' + SHARE_URL; }
-  catch (e) { $('sharemsg').textContent = '이 주소를 보내 주세요: ' + SHARE_URL; }
+  try { await navigator.clipboard.writeText(shareUrl()); $('sharemsg').textContent = '링크를 복사했어요. 메신저에 붙여 넣어 보내세요: ' + shareUrl(); }
+  catch (e) { $('sharemsg').textContent = '이 주소를 보내 주세요: ' + shareUrl(); }
 });
 $('loadbtn').addEventListener('click', () => { initAudio(); $('loadfile').click(); });
 $('loadfile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) importAudioFile(f); e.target.value = ''; });
@@ -2222,7 +2352,7 @@ try {
     });
   }
 } catch(e) {}
-window.__bitlane = {get state(){ return state; }, get G(){ return G; }, songNow, makeChart, SONGS, set, geom};
+window.__bitlane = {get state(){ return state; }, get G(){ return G; }, songNow, makeChart, SONGS, set, geom, finish};
 }
 </script>
 </body>

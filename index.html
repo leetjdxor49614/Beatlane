@@ -71,6 +71,7 @@ input[type=range]{width:100%;accent-color:var(--lime);height:32px}
 .lookbtn{width:100%;min-height:56px;border-radius:16px;background:var(--panel);border:2px solid var(--line);font-weight:800;font-size:17px;text-align:left;padding:8px 16px}
 .lookbtn small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
 .card.look{max-width:640px;margin:auto}
+#setpv{display:block;margin:8px auto 10px;width:240px;max-width:100%;height:auto;border-radius:18px;background:var(--deep);position:sticky;top:0;z-index:2;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 #lookpv{position:sticky;top:0;z-index:2;box-shadow:0 8px 20px rgba(0,0,0,.35);display:block;margin:8px auto 4px;width:320px;max-width:100%;height:auto;border-radius:18px;background:var(--deep)}
 .lookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:6px 0 4px}
 .lookgrid button{border-radius:16px;border:2px solid var(--line);background:var(--deep);padding:10px 8px;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -225,7 +226,7 @@ window.addEventListener('error', function (e) {
   <details><summary>점수·HP·피버</summary>
    <ul><li>정확할수록 PERFECT &gt; GREAT &gt; GOOD. 100만 점 만점, S~D 랭크</li>
    <li>MISS마다 HP가 줄고 0이 되면 실패</li>
-   <li>콤보 50부터 FEVER! 판정선이 빛나요 (피버타임을 켜면 이건 꺼져요)</li><li><b>피버타임</b>(시험 중, ⚙️ 게임 설정에서 켜기): PERFECT를 20번 연속 치면 8초 동안 칸에 무지개 빛이 흘러요. MISS면 끝나요. 점수는 그대로예요</li></ul></details>
+   <li>콤보 50부터 FEVER! 판정선이 빛나요 (피버타임을 켜면 이건 꺼져요)</li><li><b>피버타임</b>(시험 중): ⚙️ 게임 설정 > 꾸미기의 <b>🔥 피버타임</b>을 눌러 켜고, 시작 소리(사극풍·전자음·폭발밴드·오락실잭팟·베이스드롭·몽환별빛 등)와 끝 소리를 골라요. PERFECT를 20번 연속 치면 8초 동안 칸에 무지개 빛이 흘러요. MISS면 끝나요. 점수는 그대로예요</li></ul></details>
   <details><summary>내 음악 불러오기</summary>
    <ul><li><b>🎵 오리지널 곡</b> 화면의 <b>내 음악 불러오기</b>로 기기의 mp3·m4a를 고르면 노트가 자동으로 만들어져요</li>
    <li>불러온 음악은 이 기기에서만 쓰이고 다른 사람에게 공유되지 않아요. 저장도 안 돼서 새로고침하면 다시 골라야 해요</li>
@@ -247,7 +248,7 @@ window.addEventListener('error', function (e) {
    <li><b>💥 타격 이펙트 바꾸기</b>에서 칠 때 나오는 효과를 골라요: 물결 링, 불꽃, 별, 꽃잎, 번개, 픽셀, 빛만, 끄기</li>
    <li><b>타격감</b>을 켜면 칠 때 버튼이 통통 튀고 빛나요. 안드로이드는 살짝 진동도 와요</li></ul></details>
   <details><summary>⚙️ 게임 설정</summary>
-   <ul><li>메뉴 위 <b>⚙️ 게임 설정</b> 버튼: 키 모드(4·5·6키)와 칸별 키 바꾸기, 꾸미기(테마·노트·이펙트·체력바·타격음), 소리, 노트 속도, 싱크를 여기서 바꿔요. 버튼에 지금 키 모드가 보여요</li>
+   <ul><li>메뉴 위 <b>⚙️ 게임 설정</b> 버튼: 키 모드(4·5·6키)와 칸별 키 바꾸기, 꾸미기(테마·노트·이펙트·체력바·타격음·피버타임, 고르면 꾸미기 위 미리보기 화면에 바로 보여요), 소리, 노트 속도, 싱크를 여기서 바꿔요. 버튼에 지금 키 모드가 보여요</li>
    <li><b>노트 속도</b>: 내려오는 빠르기 (모든 칸 같은 속도)</li>
    <li><b>싱크 조절</b>: 소리와 노트가 어긋날 때</li>
    <li><b>꾸미기</b>의 <b>🔊 타격음 바꾸기</b>를 누르면 16가지 소리(새 전자음 8 + 기존 소리 8)가 펼쳐져요. 누르면 미리 들리고, 연타로 듣기·울림·음량도 있어요</li><li><b>❤️ 체력바 모양 바꾸기</b>도 누르면 6가지 모양이 펼쳐져요</li>
@@ -309,7 +310,9 @@ window.addEventListener('error', function (e) {
     <div class="keys" id="keyguide"></div>
     <p class="hint" id="keyhint">키를 누르면 다른 키로 바꿀 수 있어요. 한/영 상태와 상관없이 같은 키로 인식해요.</p>
     <div class="lookrow"><button id="keyreset" class="lookbtn">↺ 기본 키로 되돌리기</button></div>
+    <div class="lookwrap">
     <h2>꾸미기</h2>
+    <canvas id="setpv" class="setpv" width="320" height="220" aria-label="꾸미기 미리보기: 고른 테마·노트·이펙트·체력바가 바로 보여요"></canvas>
     <div class="lookrow"><button id="lookbtn" class="lookbtn">🎨 테마 · 노트 모양 바꾸기<small id="lookcur"></small></button></div>
     <div class="lookrow" style="margin-top:8px"><button id="fxbtn" class="lookbtn">💥 타격 이펙트 바꾸기<small id="fxcur"></small></button></div>
     <div class="lookrow" style="margin-top:8px"><button id="hpbtn" class="lookbtn" aria-expanded="false">❤️ 체력바 모양 바꾸기<small id="hpcur"></small></button></div>
@@ -322,7 +325,14 @@ window.addEventListener('error', function (e) {
      <h3>새 전자음</h3><div class="seg hsel" id="hsel1"></div>
      <h3>기존 소리</h3><div class="seg hsel" id="hsel2"></div>
     </div>
+    <div class="lookrow" style="margin-top:8px"><button id="fvbtn" class="lookbtn" aria-expanded="false">🔥 피버타임<small id="fvcur"></small></button></div>
+    <div id="fvpanel" class="hspanel" hidden>
+     <label class="chk" style="margin:0"><input id="feveron" type="checkbox"> 피버타임 켜기 (시험 중): PERFECT 20번 연속이면 8초 동안 피버</label>
+     <h3>시작 소리 <small>(누르면 들려요)</small></h3><div class="seg hsel" id="fvsel"></div>
+     <label class="chk"><input id="fvendon" type="checkbox" checked> 피버가 끝날 때 '피버종료' 소리</label> <button id="fvendplay" class="hsroll">▶ 들어 보기</button>
+    </div>
     <label class="chk"><input id="impact" type="checkbox" checked> 타격감: 칠 때 버튼이 통통 튀고 빛나요 (진동 포함)</label>
+    </div>
     <h2>설정</h2>
 <label class="row"><span>음악 소리</span><input class="volm" type="range" min="0" max="100" step="5" value="80" aria-label="음악 소리"><span class="volmv">80</span></label>
     <label class="row"><span>타격음</span><input class="volh" type="range" min="0" max="100" step="5" value="80" aria-label="타격음"><span class="volhv">80</span></label>
@@ -333,7 +343,6 @@ window.addEventListener('error', function (e) {
     <label class="chk"><input id="lite" type="checkbox"> 가벼운 그래픽 모드 (렉이 있으면 켜 보세요)</label>
     <label class="chk"><input id="fps" type="checkbox"> 화면 속도(FPS) 표시</label>
     <label class="chk"><input id="hitsnd" type="checkbox" checked> 빈 칸을 누를 때 타격음</label>
-    <label class="chk"><input id="feveron" type="checkbox"> 피버타임 (시험 중): PERFECT 20번 연속이면 8초 동안 피버 연출</label>
     <p class="hint">노트가 소리보다 늦게 맞는 느낌이면 싱크를 + 쪽으로, 일찍 맞는 느낌이면 − 쪽으로 옮기세요.</p>
    </div>
  <button class="go" id="setdone">확인</button>
@@ -403,7 +412,10 @@ const SONGS = [
    plan:[['intro',4],['verse',8],['build',4],['chorus',8],['break',4],['verse',4],['build',4],['chorus',8],['outro',4]],
    prog:[[0,'m'],[8,'M'],[10,'M'],[7,'M']],
    progs:{intro:[[0,'m'],[1,'M'],[0,'m'],[6,'M']], verse:[[0,'m'],[1,'M'],[0,'m'],[10,'M']], build:[[8,'M'],[10,'M'],[8,'M'],[7,'M']], chorus:[[0,'m'],[8,'M'],[10,'M'],[7,'M']], break:[[0,'m'],[1,'M'],[0,'m'],[1,'M']], outro:[[0,'m'],[0,'m'],[0,'m'],[0,'m']]},
-   col:['#ff5d73','#09222a']}
+   col:['#ff5d73','#09222a']},
+  // 사용자가 준 음원(월하참). 처음 고를 때 내려받아 박자를 분석하고 노트를 자동으로 만듭니다 (내 음악 불러오기와 같은 방식)
+  {id:'wolha', name:'월하참', mood:'음원 곡 · 자동 노트', bpm:'…', custom:true, url:'songs/wolhacham.mp3', charts:{}, levels:[1, 2, 3], col:['#cfd8ff','#1d2350'],
+   built:{ev: [], leads: [], barType: [], barKt: [], beat: .5, e8: .25, bar: 2, pitches: [], nP: 11, len: 90}}
 ];
 
 let set = {K:4, song:0, diff:1, diffs:{}, speed:3, offset:0, hitsnd:true, keysnd:true, lite:false, fps:false};
@@ -684,7 +696,7 @@ function composeSong(S){
 const chartLv = (S, diff) => S.levels ? S.levels[diff] : S.base + diff * (S.step || 1);
 const lvLabel = (S, diff) => Math.round(2 + chartLv(S, diff) * 3);
 function makeChart(S, diff, K){
-  if (S.custom) return makeCustomChart(S, diff, K);
+  if (S.custom) return S.an ? makeCustomChart(S, diff, K) : []; // 음원 곡은 분석이 끝나야 노트가 생김
   if (S.yt) { const cut = ytCut(S); return (S.playSrc === 'auto' ? getYtAuto(S, diff, K) : getYtChart(S, K)).filter(n => (n.end || n.t) <= cut - .3 && (S.playSrc !== 'auto' || n.t >= 2.5)); } // 자동 채보는 2.5초부터 (시작하자마자 MISS 나지 않게)
   const M = composeSong(S);
   const lv = chartLv(S, diff);
@@ -808,6 +820,27 @@ function makeCustomChart(S, diff, K){
   });
   return (S.charts[key] = assignLanes(cand, K, beat, beat / 2, 11, R));
 }
+// 게임에 들어 있는 음원 곡: 한 번만 내려받고 분석 (그동안 곡 카드에 '불러오는 중')
+function loadUrlSong(S){
+  if (S.buf) return Promise.resolve(S);
+  if (S.loading) return S.loading;
+  const mood = S.mood; S.mood = '음원 불러오는 중…';
+  return (S.loading = (async () => {
+    try {
+      initAudio();
+      const r = await fetch(S.url); if (!r.ok) throw new Error(r.status);
+      const data = await r.arrayBuffer();
+      const buf = await new Promise((res, rej) => { const p = ac.decodeAudioData(data, res, rej); if (p && p.then) p.then(res, rej); });
+      S.mood = '박자 분석 중…'; if (state === 'menu') renderMenu();
+      await new Promise(r2 => setTimeout(r2, 30));
+      const an = await analyzeAudio(buf);
+      Object.assign(S, {buf, an, bpm: Math.round(an.bpm), charts: {}, mood});
+      S.built = {ev: [], leads: [], barType: [], barKt: [], beat: an.beat, e8: an.beat / 2, bar: an.beat * 4, pitches: [], nP: 11, len: an.dur};
+    } catch (e) { S.mood = '음원을 불러오지 못했어요. 새로고침해 주세요'; S.loading = null; }
+    if (state === 'menu') renderMenu();
+    return S;
+  })());
+}
 async function importAudioFile(file){
   const msg = $('loadmsg');
   msg.textContent = '음악을 불러오는 중이에요...';
@@ -821,7 +854,7 @@ async function importAudioFile(file){
     const name = file.name.replace(/\.[^.]+$/, '');
     const S = {id: 'custom:' + name, name, mood: '내 음악 · 자동 채보', bpm: Math.round(an.bpm), custom: true, buf, an, charts: {}, levels: [1, 2, 3], col: ['#f1fbf6', '#21535e']};
     S.built = {ev: [], leads: [], barType: [], barKt: [], beat: an.beat, e8: an.beat / 2, bar: an.beat * 4, pitches: [], nP: 11, len: an.dur};
-    const old = SONGS.findIndex(x => x.custom);
+    const old = SONGS.findIndex(x => x.custom && !x.url);
     if (old >= 0) SONGS.splice(old, 1);
     SONGS.push(S);
     set.song = SONGS.length - 1;
@@ -1759,6 +1792,7 @@ function startGame(){
   set.ytFree = false;
   if (rec && rec.bg) { closeMic(); rec = null; } // 뒤에서 듣던 중이면 그만두고 지금 노트로 플레이
   const S0 = SONGS[set.song];
+  if (S0 && S0.url && !S0.buf) { $('start').disabled = true; $('start').textContent = '음원 불러오는 중…'; loadUrlSong(S0).then(() => { if (state === 'menu') { renderMenu(); if (S0.buf && SONGS[set.song] === S0) startGame(); } }); return; }
   if (S0 && S0.yt && (!ytPlayer || !makeChart(S0, set.diff, set.K).length)) { $('ytmsg').textContent = '이 곡은 아직 노트가 없어요. 쉬움·보통·어려움을 고르거나, 세부 조정의 ● 직접 만들기로 만들어 주세요.'; show('menu'); state = 'menu'; return; }
   initAudio();
   if (ac.state !== 'running') ac.resume().catch(() => {});
@@ -1845,7 +1879,26 @@ function burst(lane, c){
   for (let i = 0; i < n; i++) { const a = Math.PI + Math.random() * Math.PI, v = 160 + Math.random() * 320; sparks.push({x, y: jy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: performance.now(), c}); }
 }
 const FEVER_N = 20, FEVER_MS = 8000;
-function feverSound(){ if (!ac) return; const t = ac.currentTime; [523, 659, 784, 1047].forEach((f, i) => { const o = ac.createOscillator(), g2 = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g2.gain.setValueAtTime(0.0001, t + i * .06); g2.gain.exponentialRampToValueAtTime(.18, t + i * .06 + .01); g2.gain.exponentialRampToValueAtTime(0.0001, t + i * .06 + .35); o.connect(g2).connect(hitG); o.start(t + i * .06); o.stop(t + i * .06 + .4); }); }
+// 피버 소리 (사용자가 준 효과음 파일, sounds 폴더). 처음 쓸 때 한 번 받아 둠
+const FVSNDS = [{id: 'synth', name: '기본 화음'}, {id: 'fv_sageuk', name: '사극풍'}, {id: 'fv_electro', name: '전자음'}, {id: 'fv_band', name: '폭발밴드'},
+  {id: 'fv_jackpot', name: '오락실잭팟'}, {id: 'fv_drop', name: '베이스드롭'}, {id: 'fv_dream', name: '몽환별빛'}, {id: 'none', name: '소리 없음'}];
+const sfxBuf = {}, sfxLoad = {};
+function loadSfx(id){
+  if (sfxBuf[id] || sfxLoad[id] || !id.startsWith('fv_')) return sfxLoad[id];
+  initAudio();
+  return (sfxLoad[id] = fetch('sounds/' + id + '.mp3').then(r => r.arrayBuffer()).then(d => new Promise((res, rej) => { const p = ac.decodeAudioData(d, res, rej); if (p && p.then) p.then(res, rej); }))
+    .then(b => (sfxBuf[id] = b)).catch(() => { sfxLoad[id] = null; }));
+}
+function playSfx(id){
+  if (!ac || id === 'none') return;
+  if (id === 'synth') return feverSynth();
+  const b = sfxBuf[id];
+  if (!b) { const p = loadSfx(id); if (p) p.then(() => { if (sfxBuf[id] && sfxPending === id) { sfxPending = null; playSfx(id); } }); sfxPending = id; return; }
+  const src = ac.createBufferSource(); src.buffer = b; src.connect(hitG); src.start();
+}
+let sfxPending = null;
+const feverSound = () => playSfx(set.fvSnd || 'synth');
+function feverSynth(){ if (!ac) return; const t = ac.currentTime; [523, 659, 784, 1047].forEach((f, i) => { const o = ac.createOscillator(), g2 = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g2.gain.setValueAtTime(0.0001, t + i * .06); g2.gain.exponentialRampToValueAtTime(.18, t + i * .06 + .01); g2.gain.exponentialRampToValueAtTime(0.0001, t + i * .06 + .35); o.connect(g2).connect(hitG); o.start(t + i * .06); o.stop(t + i * .06 + .4); }); }
 function judge(kind, lane){
   if (state !== 'play') return;
   const J = JUDGE[kind];
@@ -1858,7 +1911,7 @@ function judge(kind, lane){
     const pn = performance.now();
     if (kind === 'perfect') {
       G.pstreak = (G.pstreak || 0) + 1;
-      if (G.pstreak >= FEVER_N && !(G.feverEnd > pn)) { G.feverEnd = pn + FEVER_MS; G.feverAt = pn; G.pstreak = 0; feverSound(); }
+      if (G.pstreak >= FEVER_N && !(G.feverEnd > pn)) { G.feverEnd = pn + FEVER_MS; G.feverAt = pn; G.feverDone = false; G.pstreak = 0; feverSound(); }
     } else { G.pstreak = 0; if (kind === 'miss' && G.feverEnd > pn) G.feverEnd = pn; } // MISS면 피버 끝
   }
   if (kind === 'miss') G.combo = 0;
@@ -2079,7 +2132,7 @@ $('bdk').addEventListener('click', e => { const b = e.target.closest('button'); 
 $('bdd').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bd.d = +b.dataset.d; drawBoard(); } });
 $('allrank').addEventListener('click', () => openBoard(set.song));
 // 게임 설정 화면 (키 모드·꾸미기·소리·속도 등)
-$('setbtn').addEventListener('click', () => { show('settings'); $('settings').scrollTop = 0; });
+$('setbtn').addEventListener('click', () => { show('settings'); $('settings').scrollTop = 0; if (!setPvOn) { setPvOn = true; requestAnimationFrame(setPvLoop); } });
 const closeSet = () => { keyCap = null; show('menu'); renderMenu(); };
 $('setclose').addEventListener('click', closeSet); $('setdone').addEventListener('click', closeSet);
 $('bdclose').addEventListener('click', () => { show('menu'); renderMenu(); });
@@ -2290,6 +2343,7 @@ function draw(ts){
   const fever = G && !set.feverOn && G.combo >= 50 && state === 'play';
   // 피버타임: 칸에 무지개 빛이 흐르고 양옆 막대 색이 바뀜
   const fvOn = G && set.feverOn && G.feverEnd > pn;
+  if (G && set.feverOn && G.feverAt && !fvOn && !G.feverDone) { G.feverDone = true; if (set.fvEnd !== false && state === 'play') playSfx('fv_end'); } // 피버 끝 소리
   if (fvOn) {
     const hue = (pn / 8) % 360, left = (G.feverEnd - pn) / FEVER_MS;
     g.save(); g.globalCompositeOperation = 'lighter';
@@ -2613,6 +2667,7 @@ function renderMenu(){
   if (set.mode !== 'yt') set.mode = 'orig';
   // 지금 모드에 없는 곡이 골라져 있으면 그 모드의 첫 곡으로
   if (!SONGS[set.song] || !inMode(SONGS[set.song])) { const k = SONGS.findIndex(inMode); if (k >= 0) set.song = k; }
+  { const Sx = SONGS[set.song]; if (Sx && Sx.url && !Sx.buf && !Sx.loading && set.mode !== 'yt') loadUrlSong(Sx); } // 음원 곡을 고르면 미리 불러오기
   ytSecShow();
   const noSong = !SONGS[set.song] || !inMode(SONGS[set.song]);
   $('start').disabled = noSong; $('start').textContent = noSong ? '위에 유튜브 링크를 붙여 넣어 주세요' : '시작';
@@ -2688,7 +2743,17 @@ $('songs').addEventListener('click', e => {
 $('speed').addEventListener('input', e => { set.speed = +e.target.value; $('speedv').textContent = set.speed.toFixed(1); save(); });
 $('offset').addEventListener('input', e => { set.offset = +e.target.value; $('offsetv').textContent = (set.offset > 0 ? '+' : '') + set.offset + 'ms'; save(); });
 $('hitsnd').addEventListener('change', e => { set.hitsnd = e.target.checked; save(); });
-$('feveron').addEventListener('change', e => { set.feverOn = e.target.checked; save(); });
+$('feveron').addEventListener('change', e => { set.feverOn = e.target.checked; save(); renderFv(); if (set.feverOn) { loadSfx(set.fvSnd || 'synth'); loadSfx('fv_end'); } });
+function renderFv(){
+  const cur = set.fvSnd || 'synth';
+  $('fvsel').innerHTML = FVSNDS.map(h => `<button data-fv="${h.id}" aria-pressed="${cur === h.id}">${h.name}</button>`).join('');
+  $('fvendon').checked = set.fvEnd !== false;
+  $('fvcur').textContent = set.feverOn ? '켜짐 · ' + FVSNDS.find(h => h.id === cur).name : '꺼짐';
+}
+renderFv();
+$('fvsel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.fvSnd = b.dataset.fv; save(); renderFv(); hsWake(); playSfx(set.fvSnd); });
+$('fvendon').addEventListener('change', e => { set.fvEnd = e.target.checked; save(); });
+$('fvendplay').addEventListener('click', () => { hsWake(); playSfx('fv_end'); });
 $('keysnd').addEventListener('change', e => { set.keysnd = e.target.checked; save(); });
 $('lite').addEventListener('change', e => { set.lite = e.target.checked; save(); resize(); });
 $('fps').addEventListener('change', e => { set.fps = e.target.checked; save(); });
@@ -2708,7 +2773,7 @@ renderHsel();
 const hsWake = () => { initAudio(); if (ac.state !== 'running') ac.resume().catch(() => {}); };
 // 버튼을 누르면 목록이 펼쳐지고, 다시 누르면 접힘 (타격음·체력바)
 const fold = (btn, pan) => $(btn).addEventListener('click', () => { const p = $(pan); p.hidden = !p.hidden; $(btn).setAttribute('aria-expanded', !p.hidden); });
-fold('hsbtn', 'hspanel'); fold('hpbtn', 'hppanel');
+fold('hsbtn', 'hspanel'); fold('hpbtn', 'hppanel'); fold('fvbtn', 'fvpanel');
 for (const id of ['hsel1', 'hsel2']) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.hitsound = b.dataset.hs; save(); renderHsel(); hsWake(); playHit(set.hitsound); });
 $('hsroll').addEventListener('click', () => { hsWake(); for (let i = 0; i < 6; i++) setTimeout(() => playHit(set.hitsound || 'synpluck'), i * 130); });
 $('hsring').addEventListener('input', e => { set.hitRing = +e.target.value; save(); });
@@ -2729,7 +2794,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 21:26';
+const BUILD = 'v2026-12-31 21:37';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('modetabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.mode = b.dataset.mode; renderMenu(); });
@@ -2762,11 +2827,20 @@ function renderLook(){
   lookLabel();
 }
 function openLook(){ lookOpen = true; renderLook(); show('look'); $('look').scrollTop = 0; requestAnimationFrame(drawLookPv); }
-function closeLook(){ lookOpen = false; show('settings'); renderMenu(); }
+function closeLook(){ lookOpen = false; show('settings'); renderMenu(); if (!setPvOn) { setPvOn = true; requestAnimationFrame(setPvLoop); } }
 function drawLookPv(ts){
   if (!lookOpen) return;
   requestAnimationFrame(drawLookPv);
-  const c = $('lookpv'), q = c.getContext('2d'), W2 = 320, H2 = 220, K = 4, lw = 56, x0 = (W2 - lw * K) / 2, jy = 170;
+  drawPv($('lookpv'), ts);
+}
+// 게임 설정 화면의 미리보기: 꾸미기에서 고른 것(테마·노트·이펙트·체력바·피버)이 바로 보임
+function setPvLoop(ts){
+  if ($('settings').classList.contains('hidden')) { setPvOn = false; return; }
+  requestAnimationFrame(setPvLoop); drawPv($('setpv'), ts);
+}
+let setPvOn = false;
+function drawPv(c, ts){
+  const q = c.getContext('2d'), W2 = 320, H2 = 220, K = 4, lw = 56, x0 = (W2 - lw * K) / 2 - 10, jy = 170;
   q.fillStyle = TH.bg; q.fillRect(0, 0, W2, H2);
   q.fillStyle = TH.deep; q.fillRect(x0, 0, lw * K, H2);
   q.fillStyle = hexA(TH.line, .7); for (let i = 1; i < K; i++) q.fillRect(x0 + i * lw - .5, 0, 1, H2);
@@ -2781,6 +2855,20 @@ function drawLookPv(ts){
   // 타격 이펙트 미리보기: 0.55초마다 한 칸씩
   const step = Math.floor(t / .55), k = (t / .55) % 1, ln = [0, 2, 1, 3][step % 4];
   if (k < .58) drawHit(q, set.hitfx, x0 + ln * lw + lw / 2, jy, lw, k / .58, laneColor(ln, K), step % 6);
+  // 체력바 (70%, 7초마다 한 번 줄었다가 차오름)
+  const lf = .45 + .25 * (1 + Math.cos(t * .9)) / 2;
+  drawHpBar(q, x0 + lw * K + 10, 24, (set.hpbar || 'basic') === 'basic' ? 10 : 14, jy - 24, lf, set.hpbar || 'basic', t, false, set.lite);
+  // 피버타임을 켜면 6초 중 3초는 피버 모습
+  if (set.feverOn && t % 6 < 3) {
+    const hue = (t * 125) % 360;
+    q.save(); q.globalCompositeOperation = 'lighter';
+    const gr = q.createLinearGradient(0, 0, 0, H2);
+    for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, `hsla(${(hue + i * 60) % 360},100%,60%,.16)`);
+    q.fillStyle = gr; q.fillRect(x0, 0, lw * K, H2); q.restore();
+    q.fillStyle = `hsl(${hue},100%,62%)`; q.fillRect(x0 - 8, 0, 4, H2); q.fillStyle = `hsl(${(hue + 180) % 360},100%,62%)`; q.fillRect(x0 + lw * K + 4, 0, 4, H2);
+    q.font = '400 22px "Black Han Sans",sans-serif'; q.textAlign = 'center'; q.textBaseline = 'top'; q.fillStyle = `hsl(${hue},100%,65%)`;
+    q.fillText('FEVER', x0 + lw * K / 2, 10);
+  }
 }
 $('lookbtn').addEventListener('click', openLook);
 $('fxbtn').addEventListener('click', () => { openLook(); requestAnimationFrame(() => $('fxhead').scrollIntoView({block: 'center'})); });

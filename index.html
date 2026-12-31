@@ -125,7 +125,7 @@ button:active{transform:scale(.95)}
 .rklist li:nth-child(1)::before{color:#ffd54a}.rklist li:nth-child(2)::before{color:#cfd8dc}.rklist li:nth-child(3)::before{color:#e0a06a}
 .rklist li.me{background:color-mix(in srgb,var(--lime) 18%,transparent)}
 .rklist b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rklist .rkinfo{display:block;font-weight:500;font-size:12px}.rklist small{color:var(--dim)}
-#board h2{margin:0 0 10px}#board .seg{margin-bottom:8px}
+#board h2{margin:0 0 10px}.bdsong{width:100%;margin-bottom:10px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:var(--ink);font:inherit;font-weight:700}#board .seg{margin-bottom:8px}
 .card .btns{display:grid;gap:10px;margin-top:20px}
 .card .btns button{min-height:52px;border-radius:16px;background:var(--deep);border:2px solid var(--line);font-weight:700;font-size:17px}
 .card .btns button.p{background:var(--coral);border-color:var(--coral);color:#fff}
@@ -193,6 +193,7 @@ window.addEventListener('error', function (e) {
     </div>
     <button class="go" id="start">시작</button>
     <button class="full" id="full">전체화면으로 보기</button>
+    <button class="full" id="allrank">🏆 랭킹 보기 (유튜브 곡 포함)</button>
     <button class="full" id="share">🔗 친구에게 링크 보내기</button>
     <p class="hint" id="sharemsg"></p>
     <p class="hint" style="opacity:.7">게임 버전 <span class="verbadge"></span></p>
@@ -216,7 +217,7 @@ window.addEventListener('error', function (e) {
    <li><b>Esc</b> 일시정지, <b>R</b> 다시, <b>Q</b> 나가기</li></ul></details>
   <details><summary>🏆 온라인 랭킹</summary>
    <ul><li>판이 끝나면 닉네임을 쓰고 <b>랭킹 등록</b>. 게임을 연 친구 모두가 같은 순위표를 봐요</li>
-   <li>곡 아래 <b>🏆 순위 보기</b>로 키 모드·난이도별 순위를 볼 수 있어요</li>
+   <li>메뉴의 <b>🏆 랭킹 보기</b>나 곡 아래 <b>🏆 순위 보기</b>. 유튜브 곡도 영상을 다시 불러오지 않고 곡 목록에서 골라 볼 수 있어요. 키·난이도는 "모든"으로 한꺼번에 볼 수 있어요</li>
    <li>닉네임마다 최고 점수 하나만 남아요. 난이도와 노트 속도도 같이 기록돼요. 실패한 판은 못 올려요</li>
    <li>유튜브 곡은 기기마다 노트가 조금 다를 수 있어요</li></ul></details>
   <details><summary>점수·HP·피버</summary>
@@ -289,9 +290,10 @@ window.addEventListener('error', function (e) {
 
 <section id="board" class="screen hidden">
  <div class="card">
-  <h2 id="bdtitle">순위</h2>
-  <div class="seg" id="bdk"><button data-k="4">4키</button><button data-k="5">5키</button><button data-k="6">6키</button></div>
-  <div class="seg" id="bdd"><button data-d="0">쉬움</button><button data-d="1">보통</button><button data-d="2">어려움</button></div>
+  <h2 id="bdtitle">🏆 랭킹</h2>
+  <select id="bdsong" class="bdsong" aria-label="곡 고르기"></select>
+  <div class="seg" id="bdk"><button data-k="0">모든 키</button><button data-k="4">4키</button><button data-k="5">5키</button><button data-k="6">6키</button></div>
+  <div class="seg" id="bdd"><button data-d="-1">모든 난이도</button><button data-d="0">쉬움</button><button data-d="1">보통</button><button data-d="2">어려움</button></div>
   <p class="hint" id="bdmsg"></p>
   <ol class="rklist" id="bdlist"></ol>
   <div class="btns"><button id="bdclose">닫기</button></div>
@@ -1715,7 +1717,7 @@ function rankHTML(list, me){
 const nickOk = n => n.replace(/\s+/g, ' ').trim().slice(0, 12);
 async function rankAfter(failed, s){
   const S = G.S, key = rankKey(S, G.K, set.diff);
-  lastRun = failed ? null : {key, s, d: set.diff, sp: +set.speed, r: rankOf(s), c: G.cnt.miss === 0 ? (G.cnt.good + G.cnt.great === 0 ? 'AP' : 'FC') : ''};
+  lastRun = failed ? null : {key, s, d: set.diff, sp: +set.speed, t: String(S.name).slice(0, 80), k: G.K, r: rankOf(s), c: G.cnt.miss === 0 ? (G.cnt.good + G.cnt.great === 0 ? 'AP' : 'FC') : ''};
   $('rknick').value = set.nick || '';
   $('rksend').disabled = failed;
   $('rkmsg').textContent = failed ? '실패한 판은 랭킹에 올릴 수 없어요.' : (S.yt ? '유튜브 곡은 기기마다 노트가 조금 다를 수 있어요. ' : '') + '닉네임을 쓰고 랭킹 등록을 누르세요.';
@@ -1731,7 +1733,7 @@ $('rksend').addEventListener('click', async () => {
   $('rksend').disabled = true; $('rkmsg').textContent = '올리는 중…';
   if (!fbReady()) { $('rkmsg').textContent = '랭킹 서버를 준비하는 중이라 아직 등록할 수 없어요.'; $('rksend').disabled = false; return; }
   try {
-    const res = await rankSubmit(lastRun.key, {n, s: lastRun.s, d: lastRun.d, sp: lastRun.sp, r: lastRun.r + (lastRun.c ? ' ' + lastRun.c : ''), ts: Date.now()});
+    const res = await rankSubmit(lastRun.key, {n, s: lastRun.s, d: lastRun.d, sp: lastRun.sp, t: lastRun.t, k: lastRun.k, r: lastRun.r + (lastRun.c ? ' ' + lastRun.c : ''), ts: Date.now()});
     const pos = res.list.findIndex(x => x.n === n) + 1;
     $('rkmsg').textContent = (res.kept ? `${n}님의 예전 기록(${res.kept.s.toLocaleString('ko-KR')})이 더 높아서 그대로 뒀어요. 지금 ${pos}등이에요.` : `등록했어요! ${n}님은 ${pos}등이에요.`);
     $('rklist').innerHTML = rankHTML(res.list, n);
@@ -1740,20 +1742,51 @@ $('rksend').addEventListener('click', async () => {
 });
 $('rknick').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('rksend').click(); });
 // 메뉴의 순위 보기
-const bd = {si: 0, K: 4, d: 0};
-function openBoard(si){ bd.si = si; bd.K = set.K; bd.d = songDiff(si); show('board'); drawBoard(true); }
+// 랭킹 보기: 서버에 기록된 모든 곡(유튜브 곡은 영상을 다시 불러오지 않아도 됨)을 골라서 볼 수 있어요
+const bd = {song: '', K: 0, d: -1, all: null};
+const boardSong = key => { const base = key.split('|')[0]; return base.replace(/:v1(c\d+)?$/, ''); };
+const boardLen = key => { const m = key.split('|')[0].match(/:v1(c(\d+))?$/); return m ? (m[2] ? '1절 ' + fmtLen(+m[2]) : '1절') : (key.startsWith('yt:') ? '전체 곡' : ''); };
+function openBoard(si){ const S = SONGS[si]; bd.song = S ? fbKey(S.id.replace(/:my$/, '')) : ''; bd.K = 0; bd.d = -1; show('board'); drawBoard(true); }
 async function drawBoard(fresh){
-  const S = SONGS[bd.si];
-  $('bdtitle').textContent = '🏆 ' + S.name;
   for (const b of $('bdk').children) b.setAttribute('aria-pressed', +b.dataset.k === bd.K);
   for (const b of $('bdd').children) b.setAttribute('aria-pressed', +b.dataset.d === bd.d);
-  $('bdmsg').textContent = S.yt ? '유튜브 곡은 기기마다 노트가 조금 다를 수 있어요.' : '';
   $('bdlist').innerHTML = '<li><small>불러오는 중…</small></li>';
-  try { $('bdlist').innerHTML = rankHTML(await rankGet(rankKey(S, bd.K, bd.d)), set.nick); }
-  catch(e) { $('bdlist').innerHTML = e.notReady ? '<li><small>랭킹 서버를 준비하는 중이에요. 조금만 기다려 주세요.</small></li>' : '<li><small>지금은 순위를 불러올 수 없어요 (인터넷 연결을 확인해 주세요).</small></li>'; }
+  try {
+    if (fresh || !bd.all) {
+      if (!fbReady()) throw Object.assign(new Error('not ready'), {notReady: true});
+      const r = await fetch(FB_URL + '/boards.json', {cache: 'no-store'});
+      if (!r.ok) throw new Error('랭킹 서버 응답 ' + r.status);
+      bd.all = (await r.json()) || {};
+    }
+    // 곡 목록: 기록이 있는 곡 + 지금 메뉴에 있는 곡
+    const songs = new Map();
+    for (const S of SONGS) songs.set(fbKey(S.id.replace(/:my$/, '')), S.name);
+    for (const [key, ents] of Object.entries(bd.all)) {
+      const id = boardSong(key);
+      if (!songs.has(id)) { const t = Object.values(ents || {}).map(x => x && x.t).find(Boolean); songs.set(id, t || (id.startsWith('yt:') ? '유튜브 ' + id.slice(3) : id)); }
+    }
+    if (!songs.has(bd.song)) bd.song = [...songs.keys()][0] || '';
+    $('bdsong').innerHTML = [...songs].map(([id, nm]) => `<option value="${esc(id)}"${id === bd.song ? ' selected' : ''}>${id.startsWith('yt:') ? '📺 ' : '🎵 '}${esc(nm)}</option>`).join('');
+    const rows = [];
+    for (const [key, ents] of Object.entries(bd.all)) {
+      if (boardSong(key) !== bd.song) continue;
+      const [, K, d] = key.split('|');
+      if (bd.K && +K !== bd.K) continue;
+      if (bd.d >= 0 && +d !== bd.d) continue;
+      for (const x of Object.values(ents || {})) if (x && typeof x.s === 'number') rows.push({...x, d: +d, K: +K, len: boardLen(key)});
+    }
+    rows.sort((a, b) => b.s - a.s || a.ts - b.ts);
+    $('bdmsg').textContent = bd.song.startsWith('yt:') ? '유튜브 곡은 기기마다 노트가 조금 다를 수 있어요.' : '';
+    $('bdlist').innerHTML = rows.length ? rows.slice(0, 50).map(x => {
+      const info = [x.K + '키', DIFFS[x.d], x.sp !== undefined ? '속도 ' + (+x.sp).toFixed(1) : '', x.len].filter(Boolean).join(' · ');
+      return `<li class="${x.n === set.nick ? 'me' : ''}"><b>${esc(x.n)}<small class="rkinfo">${esc(info)}</small></b><span>${(+x.s).toLocaleString('ko-KR')}</span><small>${esc(x.r || '')}</small></li>`;
+    }).join('') : '<li><small>이 조건으로는 아직 기록이 없어요. 위에서 키·난이도를 "모든"으로 바꿔 보세요.</small></li>';
+  } catch(e) { $('bdlist').innerHTML = e.notReady ? '<li><small>랭킹 서버를 준비하는 중이에요.</small></li>' : '<li><small>지금은 순위를 불러올 수 없어요 (' + esc(e.message) + ').</small></li>'; }
 }
+$('bdsong').addEventListener('change', e => { bd.song = e.target.value; drawBoard(); });
 $('bdk').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bd.K = +b.dataset.k; drawBoard(); } });
 $('bdd').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bd.d = +b.dataset.d; drawBoard(); } });
+$('allrank').addEventListener('click', () => openBoard(set.song));
 $('bdclose').addEventListener('click', () => { show('menu'); renderMenu(); });
 
 function pauseGame(){ if (state !== 'play') return; state = 'pause'; if (G.yt) { G.ytPauseAt = performance.now() / 1000; ytPlayer.pauseVideo(); } else ac.suspend(); show('pause'); }
@@ -2281,7 +2314,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 20:20';
+const BUILD = 'v2026-12-31 20:30';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });

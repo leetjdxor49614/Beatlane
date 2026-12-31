@@ -46,6 +46,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-o
 .keys{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .keys kbd{min-width:44px;height:44px;display:grid;place-items:center;padding:0 10px;border-radius:8px;background:var(--deep);border:2px solid var(--line);border-bottom-width:5px;font:700 16px/1 "Noto Sans KR",sans-serif}
 .keys kbd.c{border-color:var(--coral)}.keys kbd.l{border-color:var(--lime)}
+#keyguide kbd{cursor:pointer}#keyguide kbd.wait{background:var(--lime);color:#000}
 .songs{display:grid;gap:10px}
 .song{background:var(--panel);border:2px solid var(--line);border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:10px 12px 12px}
 .song.on{border-color:var(--lime);background:#1b4a54;background:color-mix(in srgb,var(--panel) 82%,var(--lime))}
@@ -208,7 +209,7 @@ window.addEventListener('error', function (e) {
    <ul><li>패드·폰: 판정선 아래 칸(또는 그 칸 아무 데나)을 손가락으로 누르기. 왼쪽 위 <b>일시정지</b> 버튼</li>
    <li><b>끌어치기</b>: 노트가 동시에 내려오면 한 손가락을 누른 채 옆으로 쓸어도 돼요. 어느 칸이든, 왼쪽·오른쪽 어느 방향이든, 여러 칸을 한 번에 지나가도 돼요</li>
    <li>폰·패드는 화면 크기와 방향에 맞춰 칸·노트 크기가 자동으로 맞춰져요 (돌려도 다시 맞춤)</li>
-   <li>4키 <b>DFJK</b> · 5키 <b>DF Space JK</b> · 6키 <b>SDF JKL</b></li>
+   <li>기본 키: 4키 <b>DFJK</b> · 5키 <b>DF Space JK</b> · 6키 <b>SDF JKL</b></li><li><b>⚙️ 게임 설정</b>에서 칸마다 다른 키로 바꿀 수 있어요 (키 모드마다 따로 기억, 한/영 상관없음, ↺ 기본 키로 되돌리기)</li>
    <li><b>Esc</b> 일시정지, <b>R</b> 다시, <b>Q</b> 나가기</li></ul></details>
   <details><summary>🏆 온라인 랭킹</summary>
    <ul><li>판이 끝나면 닉네임을 쓰고 <b>랭킹 등록</b>. 게임을 연 친구 모두가 같은 순위표를 봐요</li>
@@ -238,14 +239,14 @@ window.addEventListener('error', function (e) {
    <ul><li>곡 아래 <b>세부 조정 → ● 직접 만들기</b>를 누르고 노래에 맞춰 칸을 치기 (길게 누르면 롱노트)</li>
    <li><b>■ 녹화 끝</b> → 세부 조정의 <b>내 채보</b>를 고르고 <b>시작</b></li></ul></details>
   <details><summary>유튜브 화면 자리</summary>
-   <ul><li>PC·패드·폰 모두 영상 1개가 화면 전체에 깔리고, 노트 칸은 가운데에 반투명으로 겹쳐 영상이 비쳐 보여요. 폰 세로 화면은 영상을 화면 높이에 맞춰 키워서 가운데 부분이 보여요</li><li>영상이 저절로 안 나오면(아이폰 등) 영상이 앞으로 나와요. 영상을 한 번 누르면 다시 뒤로 가고 게임이 이어져요</li>
+   <ul><li>PC·패드·폰 모두 영상 1개가 화면 전체에 깔리고, 노트 칸은 가운데에 반투명으로 겹쳐 영상이 비쳐 보여요. 폰·패드를 세로로 들면 영상을 화면 높이에 꽉 차게 키워서 가운데 부분이 보여요(양옆은 잘림)</li><li>영상이 저절로 안 나오면(아이폰 등) 영상이 앞으로 나와요. 영상을 한 번 누르면 다시 뒤로 가고 게임이 이어져요</li>
    <li>오리지널 곡이나 내 음악을 할 땐 영상이 아예 안 보여요</li></ul></details>
   <details><summary>꾸미기 (테마·노트 모양·타격감)</summary>
    <ul><li><b>⚙️ 게임 설정</b> → <b>🎨 테마 · 노트 모양 바꾸기</b>에서 화면 색과 노트 그림을 골라요. 위 미리보기로 바로 확인</li>
    <li><b>💥 타격 이펙트 바꾸기</b>에서 칠 때 나오는 효과를 골라요: 물결 링, 불꽃, 별, 꽃잎, 번개, 픽셀, 빛만, 끄기</li>
    <li><b>타격감</b>을 켜면 칠 때 버튼이 통통 튀고 빛나요. 안드로이드는 살짝 진동도 와요</li></ul></details>
   <details><summary>⚙️ 게임 설정</summary>
-   <ul><li>메뉴 위 <b>⚙️ 게임 설정</b> 버튼: 키 모드(4·5·6키), 꾸미기, 소리, 노트 속도, 싱크를 여기서 바꿔요. 버튼에 지금 키 모드가 보여요</li>
+   <ul><li>메뉴 위 <b>⚙️ 게임 설정</b> 버튼: 키 모드(4·5·6키)와 칸별 키 바꾸기, 꾸미기, 소리, 노트 속도, 싱크를 여기서 바꿔요. 버튼에 지금 키 모드가 보여요</li>
    <li><b>노트 속도</b>: 내려오는 빠르기 (모든 칸 같은 속도)</li>
    <li><b>싱크 조절</b>: 소리와 노트가 어긋날 때</li>
    <li><b>타격음 종류</b>: 탁, 나무 블록, 박수, 북, 맑은 종, 줄 튕김, 부드러운 퐁, 딸깍 중에 골라요 (누르면 미리 들려요)</li>
@@ -305,6 +306,8 @@ window.addEventListener('error', function (e) {
      <button data-k="4">4키</button><button data-k="5">5키</button><button data-k="6">6키</button>
     </div>
     <div class="keys" id="keyguide"></div>
+    <p class="hint" id="keyhint">키를 누르면 다른 키로 바꿀 수 있어요. 한/영 상태와 상관없이 같은 키로 인식해요.</p>
+    <div class="lookrow"><button id="keyreset" class="lookbtn">↺ 기본 키로 되돌리기</button></div>
     <h2>꾸미기</h2>
     <div class="lookrow"><button id="lookbtn" class="lookbtn">🎨 테마 · 노트 모양 바꾸기<small id="lookcur"></small></button></div>
     <div class="lookrow" style="margin-top:8px"><button id="fxbtn" class="lookbtn">💥 타격 이펙트 바꾸기<small id="fxcur"></small></button></div>
@@ -370,7 +373,11 @@ const KEYMAPS = {
   5: ['KeyD','KeyF','Space','KeyJ','KeyK'],
   6: ['KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL']
 };
-const KEYNAME = c => c === 'Space' ? 'Space' : c.replace('Key','');
+const DEFKEYS = JSON.parse(JSON.stringify(KEYMAPS));
+// 키 이름 보여 주기 (e.code 기준이라 한/영 상태와 상관없이 같은 키로 인식)
+const KEYSYM = {Space:'Space', Semicolon:';', Quote:"'", Comma:',', Period:'.', Slash:'/', Backslash:'\\', BracketLeft:'[', BracketRight:']', Minus:'-', Equal:'=', Backquote:'`',
+  ArrowLeft:'←', ArrowRight:'→', ArrowUp:'↑', ArrowDown:'↓', ShiftLeft:'⇧L', ShiftRight:'⇧R', ControlLeft:'Ctrl L', ControlRight:'Ctrl R', AltLeft:'Alt L', AltRight:'Alt R', CapsLock:'Caps', Backspace:'⌫'};
+const KEYNAME = c => KEYSYM[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'N');
 const WIN = {perfect:.045, great:.09, good:.13};
 const JUDGE = {
   perfect:{t:'PERFECT', c:'#d8ff3e', w:1},
@@ -391,6 +398,9 @@ const SONGS = [
 let set = {K:4, song:0, diff:1, diffs:{}, speed:3, offset:0, hitsnd:true, keysnd:true, lite:false, fps:false};
 try { Object.assign(set, JSON.parse(localStorage.getItem('bitlane:set') || '{}')); } catch(e) {}
 if (set.impact === undefined) set.impact = true;
+// 사용자가 바꾼 키 (게임 설정 > 키 설정, 키 모드마다 따로)
+if (!set.keymap) set.keymap = {};
+for (const k of [4, 5, 6]) { const m = set.keymap[k]; if (Array.isArray(m) && m.length === k && new Set(m).size === k) KEYMAPS[k] = m.slice(); }
 if (!set.theme) set.theme = 'teal';
 if (!set.skin) set.skin = 'soft';
 /* 테마 (화면 전체 색) */
@@ -1230,7 +1240,7 @@ function geom(K){
   const pps = H * (.44 + .12 * set.speed) * (top ? (jy - top) / jy : 1);
   return {lw, fx, jy, pps, top};
 }
-let lastDock = '', hudY = 0, ytMoreOpen = false, ytNeedTap = false, ytTapCheck = 0;
+let keyCap = null, lastDock = '', hudY = 0, ytMoreOpen = false, ytNeedTap = false, ytTapCheck = 0;
 const YT_BOX = () => ({w: innerWidth < 520 ? 200 : 240, h: 200});
 // ⚠ 앱 출시 전: false로 바꾸면 '노트 가운데 + 영상 오른쪽(영상 위를 덮지 않음)' 배치로 돌아갑니다 (유튜브 규칙)
 const YT_BEHIND = true;
@@ -1238,8 +1248,8 @@ function ytDock(){
   if (!ytPlayer) return null;
   const S = SONGS[set.song];
   if (!S || !S.yt || !(state === 'play' || state === 'rec' || state === 'pause')) return null;
-  if (YT_BEHIND && isPhone()) {
-    // 폰 세로(사용자 요청): 영상을 화면 높이에 꽉 차게 키워 전체 화면에 깔고(양옆은 잘림, 가운데가 보임), 노트 칸은 반투명으로 겹침
+  if (YT_BEHIND && (isPhone() || (isTouch && W < H))) {
+    // 폰·패드 세로(사용자 요청): 영상을 화면 높이에 꽉 차게 키워 전체 화면에 깔고(양옆은 잘림, 가운데가 보임), 노트 칸은 반투명으로 겹침
     const vh = Math.round(H), vw = Math.round(H * 16 / 9);
     return {side: 'bg', vx: Math.round((W - vw) / 2), vy: 0, vw, vh};
   }
@@ -1928,7 +1938,7 @@ $('bdd').addEventListener('click', e => { const b = e.target.closest('button'); 
 $('allrank').addEventListener('click', () => openBoard(set.song));
 // 게임 설정 화면 (키 모드·꾸미기·소리·속도 등)
 $('setbtn').addEventListener('click', () => { show('settings'); $('settings').scrollTop = 0; });
-const closeSet = () => { show('menu'); renderMenu(); };
+const closeSet = () => { keyCap = null; show('menu'); renderMenu(); };
 $('setclose').addEventListener('click', closeSet); $('setdone').addEventListener('click', closeSet);
 $('bdclose').addEventListener('click', () => { show('menu'); renderMenu(); });
 
@@ -2314,6 +2324,7 @@ requestAnimationFrame(draw);
 
 /* ---------- 입력 ---------- */
 addEventListener('keydown', e => {
+  if (keyCap && !$('settings').classList.contains('hidden')) { captureKey(e); return; }
   if (lookOpen) { if (e.code === 'Escape') { e.preventDefault(); closeLook(); } return; }
   if (!$('help').classList.contains('hidden')) { if (e.code === 'Escape' || (e.code === 'Enter' && e.target.tagName !== 'SUMMARY')) { e.preventDefault(); closeHelp(); } return; }
   if (!$('settings').classList.contains('hidden')) {
@@ -2431,7 +2442,8 @@ function renderMenu(){
   set.diff = songDiff(set.song);
   for (const b of $('kmode').children) b.setAttribute('aria-pressed', +b.dataset.k === set.K);
   const keys = KEYMAPS[set.K];
-  $('keyguide').innerHTML = keys.map((k, i) => { const c = laneColor(i, set.K); return `<kbd class="${c === TH.coral ? 'c' : c === TH.lime ? 'l' : ''}">${KEYNAME(k)}</kbd>`; }).join('');
+  $('keyguide').innerHTML = keys.map((k, i) => { const c = laneColor(i, set.K), w = keyCap && keyCap.K === set.K && keyCap.i === i; return `<kbd role="button" tabindex="0" data-i="${i}" aria-label="${i + 1}번째 칸 키 ${KEYNAME(k)}, 눌러서 바꾸기" class="${c === TH.coral ? 'c' : c === TH.lime ? 'l' : ''}${w ? ' wait' : ''}">${w ? '키 누르기…' : KEYNAME(k)}</kbd>`; }).join('');
+  $('keyreset').disabled = KEYMAPS[set.K].join() === DEFKEYS[set.K].join();
   $('setcur').textContent = `${set.K}키 · 속도 ${(+set.speed).toFixed(1)} · 음악 ${volM()}`;
   $('songs').innerHTML = SONGS.map((S, i) => {
     if (!inMode(S)) return '';
@@ -2467,7 +2479,21 @@ function renderMenu(){
   $('keysnd').checked = set.keysnd; $('lite').checked = set.lite; $('fps').checked = set.fps; $('impact').checked = set.impact; lookLabel(); ytVis();
   save();
 }
-$('kmode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { set.K = +b.dataset.k; renderMenu(); } });
+$('kmode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { set.K = +b.dataset.k; keyCap = null; renderMenu(); } });
+// 키 설정: 칸의 키를 누르고 → 바꿀 키를 누르기. 다른 칸이 쓰던 키면 서로 바꿈
+$('keyguide').addEventListener('click', e => { const b = e.target.closest('kbd'); if (!b) return; const i = +b.dataset.i; keyCap = keyCap && keyCap.i === i ? null : {K: set.K, i}; $('keyhint').textContent = keyCap ? `${i + 1}번째 칸에 쓸 키를 눌러 주세요 (Esc 취소)` : '키를 누르면 다른 키로 바꿀 수 있어요. 한/영 상태와 상관없이 같은 키로 인식해요.'; renderMenu(); });
+$('keyreset').addEventListener('click', () => { KEYMAPS[set.K] = DEFKEYS[set.K].slice(); delete set.keymap[set.K]; keyCap = null; save(); renderMenu(); });
+function captureKey(e){
+  e.preventDefault(); e.stopImmediatePropagation();
+  const {K, i} = keyCap, hint = $('keyhint');
+  if (e.code === 'Escape') { keyCap = null; hint.textContent = '바꾸지 않았어요.'; renderMenu(); return; }
+  if (['Enter', 'NumpadEnter', 'Tab', 'Digit4', 'Digit5', 'Digit6', 'MetaLeft', 'MetaRight', 'ContextMenu'].includes(e.code) || !e.code) { hint.textContent = `${KEYNAME(e.code || '?')} 키는 게임에서 다른 일에 써서 고를 수 없어요. 다른 키를 눌러 주세요.`; return; }
+  const m = KEYMAPS[K].slice(), j = m.indexOf(e.code);
+  if (j >= 0 && j !== i) m[j] = m[i]; // 다른 칸이 쓰던 키면 서로 바꾸기
+  m[i] = e.code; KEYMAPS[K] = m; set.keymap[K] = m.slice(); keyCap = null; save();
+  hint.textContent = j >= 0 && j !== i ? `${j + 1}번째 칸이 쓰던 키라서 두 칸의 키를 서로 바꿨어요.` : `${i + 1}번째 칸 키를 ${KEYNAME(e.code)}(으)로 바꿨어요.`;
+  renderMenu();
+}
 $('songs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   set.song = +b.dataset.s;
@@ -2505,7 +2531,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 20:37';
+const BUILD = 'v2026-12-31 20:42';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('modetabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.mode = b.dataset.mode; renderMenu(); });

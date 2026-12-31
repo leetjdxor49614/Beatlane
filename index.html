@@ -31,7 +31,7 @@ h2{font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--dim);margin:20px 0 8p
 .grid.one{grid-template-columns:minmax(0,1fr);max-width:680px;margin:0 auto}
 .setbox{max-width:560px}
 .bdyt{margin:-2px 0 10px;text-align:left}.bdyt a{display:block;margin-bottom:6px;color:var(--lime);font-weight:700;word-break:break-all}
-.hsrow{margin:4px 0 10px}.hsrow>span{display:block;margin-bottom:6px;font-weight:700}.hsrow small{color:var(--dim);font-weight:500}.hsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.hsel button{padding:10px 4px;font-size:13px}@media(max-width:420px){.hsel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hsrow{margin:4px 0 10px}.hsrow>span{display:block;margin-bottom:6px;font-weight:700}.hsrow small{color:var(--dim);font-weight:500}.hsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.hsel button{padding:10px 4px;font-size:13px}.hpsel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.hpsel button{padding:8px 2px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}.hpsel canvas{position:static;width:22px;height:64px}@media(max-width:420px){.hpsel{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.hsel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .modetabs{margin:10px 0 12px}#start:disabled{opacity:.55;font-size:16px}.modetabs button{font-size:17px;font-weight:800;padding:14px 8px}
 .setbtn{background:var(--panel);border:2px solid var(--line);color:var(--ink);display:flex;justify-content:space-between;align-items:center;width:100%;margin:6px 0 4px;padding:14px 16px;border-radius:14px;font-weight:800;text-align:left}.setbtn small{font-weight:600;color:var(--dim)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -246,7 +246,7 @@ window.addEventListener('error', function (e) {
    <li><b>💥 타격 이펙트 바꾸기</b>에서 칠 때 나오는 효과를 골라요: 물결 링, 불꽃, 별, 꽃잎, 번개, 픽셀, 빛만, 끄기</li>
    <li><b>타격감</b>을 켜면 칠 때 버튼이 통통 튀고 빛나요. 안드로이드는 살짝 진동도 와요</li></ul></details>
   <details><summary>⚙️ 게임 설정</summary>
-   <ul><li>메뉴 위 <b>⚙️ 게임 설정</b> 버튼: 키 모드(4·5·6키)와 칸별 키 바꾸기, 꾸미기, 소리, 노트 속도, 싱크를 여기서 바꿔요. 버튼에 지금 키 모드가 보여요</li>
+   <ul><li>메뉴 위 <b>⚙️ 게임 설정</b> 버튼: 키 모드(4·5·6키)와 칸별 키 바꾸기, 꾸미기, 체력바 모양(기본·네온·불꽃·번개·액체·별빛), 소리, 노트 속도, 싱크를 여기서 바꿔요. 버튼에 지금 키 모드가 보여요</li>
    <li><b>노트 속도</b>: 내려오는 빠르기 (모든 칸 같은 속도)</li>
    <li><b>싱크 조절</b>: 소리와 노트가 어긋날 때</li>
    <li><b>타격음 종류</b>: 탁, 나무 블록, 박수, 북, 맑은 종, 줄 튕김, 부드러운 퐁, 딸깍 중에 골라요 (누르면 미리 들려요)</li>
@@ -315,6 +315,7 @@ window.addEventListener('error', function (e) {
     <h2>설정</h2>
 <label class="row"><span>음악 소리</span><input class="volm" type="range" min="0" max="100" step="5" value="80" aria-label="음악 소리"><span class="volmv">80</span></label>
     <label class="row"><span>타격음</span><input class="volh" type="range" min="0" max="100" step="5" value="80" aria-label="타격음"><span class="volhv">80</span></label>
+    <div class="hsrow"><span>체력바 모양</span><div class="seg hpsel" id="hpsel"></div></div>
     <div class="hsrow"><span>타격음 종류 <small>(누르면 들려요)</small></span><div class="seg hsel" id="hsel"></div></div>
     <p class="hint volios" hidden>아이폰·아이패드는 유튜브 영상 소리를 게임에서 조절할 수 없어요. 기기 옆 볼륨 버튼을 써 주세요.</p>
     <label class="row"><span>노트 속도</span><input id="speed" type="range" min="1" max="10" step="0.5" value="3"><span id="speedv">3.0</span></label>
@@ -1273,6 +1274,85 @@ function ytDock(){
   const vw = Math.round(Math.max(200, Math.min(W - 12, vh * 16 / 9)));
   return {side: 't', vx: Math.round((W - vw) / 2), vy: 6, vw, vh, h: 6 + vh + 56};
 }
+/* 체력바 모양 (게임 설정에서 고름, set.hpbar) */
+const HPBARS = [
+  {id:'basic', name:'기본'},
+  {id:'neon', name:'네온', o:'#22d3ff', a:'#6aa8ff', b:'#ff3cf0'},
+  {id:'fire', name:'불꽃', o:'#ffc21a', a:'#ffa030', b:'#ff3d1f'},
+  {id:'bolt', name:'번개', o:'#bfefff', a:'#d8ecff', b:'#3a62ff'},
+  {id:'liquid', name:'액체', o:'#7fffc0', a:'#5ee6b8', b:'#12a884'},
+  {id:'star', name:'별빛', o:'#ffc6f2', a:'#d9a6ff', b:'#8458ff'}
+];
+function tube(q, x, y, w, h){ const r = w / 2; q.beginPath(); q.moveTo(x, y + r); q.arc(x + r, y + r, r, Math.PI, 0); q.lineTo(x + w, y + h - r); q.arc(x + r, y + h - r, r, 0, Math.PI); q.closePath(); }
+function star4(q, x, y, s){ q.beginPath(); q.moveTo(x, y - s); q.quadraticCurveTo(x, y, x + s, y); q.quadraticCurveTo(x, y, x, y + s); q.quadraticCurveTo(x, y, x - s, y); q.quadraticCurveTo(x, y, x, y - s); q.fill(); }
+// 세로 관 모양 게이지: 아래부터 lf(0~1)만큼 채움. t는 초 단위 시간(움직임용)
+function drawHpBar(q, x, y, w, h, lf, id, t, hurt, lite){
+  const S = HPBARS.find(s => s.id === id) || HPBARS[0];
+  if (S.id === 'basic') {
+    const r = Math.min(5, w / 2);
+    q.fillStyle = hurt ? '#5a2633' : TH.panel; tube(q, x, y, w, h); q.fill();
+    q.fillStyle = lf > .5 ? TH.lime : lf > .25 ? '#ffc94a' : TH.coral;
+    if (lf > 0) { tube(q, x, y + h * (1 - lf), w, Math.max(w, h * lf)); q.fill(); }
+    return;
+  }
+  const low = lf <= .25, pulse = low ? .5 + .5 * Math.sin(t * 10) : 0;
+  // 관 안쪽 바탕
+  q.fillStyle = hurt ? '#4a1f2b' : '#1b1830'; tube(q, x, y, w, h); q.fill();
+  // 채운 부분
+  const fy = y + h * (1 - lf);
+  q.save(); tube(q, x + 2, y + 2, w - 4, h - 4); q.clip();
+  if (lf > 0) {
+    const gr = q.createLinearGradient(0, fy, 0, y + h); gr.addColorStop(0, S.a); gr.addColorStop(1, S.b);
+    q.fillStyle = gr;
+    if (S.id === 'liquid') {
+      // 물결치는 윗면
+      q.beginPath(); q.moveTo(x, y + h);
+      for (let i = 0; i <= 8; i++) { const xx = x + w * i / 8; q.lineTo(xx, fy + Math.sin(t * 5 + i * .9) * Math.min(3, w * .2)); }
+      q.lineTo(x + w, y + h); q.closePath(); q.fill();
+    } else q.fillRect(x, fy, w, y + h - fy);
+    const fh = y + h - fy;
+    if (S.id === 'neon') { // 위로 흐르는 꺾쇠 무늬
+      q.strokeStyle = 'rgba(255,255,255,.22)'; q.lineWidth = Math.max(1.5, w * .12);
+      const step = w * 1.6, off = (t * 30) % step;
+      for (let yy = y + h + off - step; yy > fy; yy -= step) { q.beginPath(); q.moveTo(x + w * .2, yy); q.lineTo(x + w / 2, yy - w * .35); q.lineTo(x + w * .8, yy); q.stroke(); }
+    } else if (S.id === 'bolt' && fh > 6) { // 흔들리는 번개 줄기
+      q.strokeStyle = 'rgba(255,255,255,.9)'; q.lineWidth = Math.max(1.2, w * .1); q.beginPath();
+      const seg = Math.max(4, Math.round(fh / (w * 1.4))), ph = Math.floor(t * 12);
+      for (let i = 0; i <= seg; i++) { const r = Math.sin((i + 1) * 12.9898 + ph * 78.233) * 43758.5453; const jx = (r - Math.floor(r) - .5) * w * .7; const yy = fy + fh * i / seg; i ? q.lineTo(x + w / 2 + jx, yy) : q.moveTo(x + w / 2 + jx, yy); }
+      q.stroke();
+    } else if (S.id === 'star') { // 마름모 무늬
+      q.fillStyle = 'rgba(255,255,255,.22)'; const step = w * 1.8;
+      for (let yy = y + h - step / 2; yy > fy + w * .3; yy -= step) { q.beginPath(); q.moveTo(x + w / 2, yy - w * .35); q.lineTo(x + w * .82, yy); q.lineTo(x + w / 2, yy + w * .35); q.lineTo(x + w * .18, yy); q.closePath(); q.fill(); }
+    } else if (S.id === 'liquid' || S.id === 'neon') {}
+    if (S.id === 'liquid' || S.id === 'neon') { // 올라가는 거품
+      q.fillStyle = 'rgba(255,255,255,.55)';
+      for (let i = 0; i < 4; i++) { const p = ((t * .35 + i * .27) % 1); const yy = y + h - p * fh; q.beginPath(); q.arc(x + w * (.3 + .4 * ((i * 37) % 10) / 10), yy, Math.max(1, w * .1), 0, 7); q.fill(); }
+    }
+    // 반짝이는 세로 줄 (유리 느낌)
+    q.fillStyle = 'rgba(255,255,255,.18)'; q.fillRect(x + w * .22, fy, Math.max(1, w * .14), fh);
+    // 윗면 흰 선
+    if (S.id !== 'liquid' && S.id !== 'fire') { q.fillStyle = '#fff'; q.fillRect(x, fy - 1, w, 2); }
+  }
+  q.restore();
+  // 불꽃: 윗면에서 일렁이는 불
+  if (S.id === 'fire' && lf > 0) {
+    for (let i = 0; i < 3; i++) {
+      const fl = .6 + .4 * Math.sin(t * 13 + i * 2.1), r = w * (.32 + .12 * i % 2) * fl;
+      q.fillStyle = i === 1 ? 'rgba(255,240,120,.95)' : 'rgba(255,150,40,.85)';
+      q.beginPath(); q.ellipse(x + w * (.3 + .2 * i), fy - r * .4 - (i === 1 ? w * .2 : 0), r * .8, r * 1.3, 0, 0, 7); q.fill();
+    }
+  }
+  // 바깥 테두리 (빛나는 선, 체력이 적으면 깜빡임)
+  q.save();
+  if (!lite) { q.shadowColor = low ? TH.coral : S.o; q.shadowBlur = 8 + pulse * 6; }
+  q.strokeStyle = low && pulse > .5 ? TH.coral : S.o; q.lineWidth = Math.max(1.5, w * .14); tube(q, x, y, w, h); q.stroke();
+  q.restore();
+  // 별빛: 주변에 반짝이는 별
+  if (S.id === 'star') {
+    q.fillStyle = 'rgba(255,220,250,.9)';
+    for (let i = 0; i < 4; i++) { const a = (Math.sin(t * 3 + i * 1.7) + 1) / 2; if (a < .3) continue; const yy = fy + ((i * 53) % 100) / 100 * (y + h - fy); star4(q, i % 2 ? x - w * .45 : x + w * 1.45, yy, w * .35 * a); }
+  }
+}
 function rr(x, y, w, h, r){
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
   g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
@@ -2230,22 +2310,19 @@ function draw(ts){
   }
   // 체력 게이지 (필드 오른쪽 세로 막대)
   {
-    const gx = Math.min(x0 + lw * K + 12, W - 16), gy = Math.max(70, fTop + 26), gh = jy - gy, gw = 10;
+    const gw = (set.hpbar || 'basic') === 'basic' ? 10 : 14, gx = Math.min(x0 + lw * K + 12, W - gw - 6), gy = Math.max(70, fTop + 26), gh = jy - gy;
     const lf = G.life / 100;
     const hurt = pn - G.hurt < 250;
     if (isPhone()) {
       // 폰: 칸을 가리지 않게 위쪽 줄(일시정지와 점수 사이)에 가로 막대로
-      const hx = 144, hw = Math.max(40, W - 150 - 132), hy = 61 + hudY, hh = 6;
-      g.fillStyle = hurt ? '#5a2633' : TH.panel; rr(hx, hy, hw, hh, 3); g.fill();
-      g.fillStyle = lf > .5 ? TH.lime : lf > .25 ? '#ffc94a' : TH.coral;
-      if (lf > 0) { rr(hx, hy, hw * lf, hh, 3); g.fill(); }
+      const sty = set.hpbar || 'basic', hh = sty === 'basic' ? 6 : 9, hx = 144, hw = Math.max(40, W - 150 - 132), hy = 61 + hudY - (hh - 6) / 2;
+      // 세로 게이지 그림을 90도 돌려서 가로 막대로 (왼쪽부터 채움)
+      g.save(); g.translate(hx, hy + hh); g.rotate(-Math.PI / 2); drawHpBar(g, 0, 0, hh, hw, lf, sty, pn / 1000, hurt, set.lite); g.restore();
       g.font = '700 11px "Noto Sans KR",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillStyle = TH.dim;
       g.fillText('HP', hx, hy - 3);
     } else {
     if (lastDock.startsWith('bg')) { g.fillStyle = 'rgba(0,0,0,.55)'; rr(gx - 3, gy - 20, gw + 6, gh + 23, 7); g.fill(); } // 영상 위에서도 잘 보이게
-    g.fillStyle = hurt ? '#5a2633' : TH.panel; rr(gx, gy, gw, gh, 5); g.fill();
-    g.fillStyle = lf > .5 ? TH.lime : lf > .25 ? '#ffc94a' : TH.coral;
-    if (lf > 0) { rr(gx, gy + gh * (1 - lf), gw, gh * lf, 5); g.fill(); }
+    drawHpBar(g, gx, gy, gw, gh, lf, set.hpbar || 'basic', pn / 1000, hurt, set.lite);
     g.font = '700 12px "Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillStyle = TH.dim;
     g.fillText('HP', gx + gw / 2, gy - 6);
     }
@@ -2528,6 +2605,12 @@ document.querySelectorAll('.volios').forEach(el => el.hidden = !isIOS);
 // 타격음 종류 고르기 (누르면 바로 들려요)
 function renderHsel(){ $('hsel').innerHTML = HITSNDS.map(h => `<button data-hs="${h.id}" aria-pressed="${(set.hitsound || 'tap') === h.id}">${h.name}</button>`).join(''); }
 renderHsel();
+function renderHpsel(){
+  $('hpsel').innerHTML = HPBARS.map(h => `<button data-hp="${h.id}" aria-pressed="${(set.hpbar || 'basic') === h.id}"><canvas width="44" height="128"></canvas>${h.name}</button>`).join('');
+  for (const b of $('hpsel').children) { const c = b.querySelector('canvas'), q = c.getContext('2d'); q.scale(2, 2); drawHpBar(q, 5, 6, 12, 54, .7, b.dataset.hp, 0, false, false); }
+}
+renderHpsel();
+$('hpsel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.hpbar = b.dataset.hp; save(); renderHpsel(); });
 $('hsel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.hitsound = b.dataset.hs; save(); renderHsel(); initAudio(); if (ac.state !== 'running') ac.resume().catch(() => {}); playHit(set.hitsound); });
 applyVol();
 $('ytload').addEventListener('click', () => loadYouTube($('yturl').value, true));
@@ -2538,7 +2621,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 20:56';
+const BUILD = 'v2026-12-31 21:11';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('modetabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.mode = b.dataset.mode; renderMenu(); });

@@ -218,7 +218,6 @@ window.addEventListener('error', function (e) {
    <ul><li>판이 끝나면 닉네임을 쓰고 <b>랭킹 등록</b>. 게임을 연 친구 모두가 같은 순위표를 봐요</li>
    <li>곡 아래 <b>🏆 순위 보기</b>로 키 모드·난이도별 순위를 볼 수 있어요</li>
    <li>닉네임마다 최고 점수 하나만 남아요. 난이도와 노트 속도도 같이 기록돼요. 실패한 판은 못 올려요</li>
-   <li>처음 등록하면 <b>우리 랭킹 방</b>이 생겨요. 메뉴 맨 아래 <b>🔗 친구에게 링크 보내기</b>로 보내야 친구도 같은 표를 봐요</li>
    <li>유튜브 곡은 기기마다 노트가 조금 다를 수 있어요</li></ul></details>
   <details><summary>점수·HP·피버</summary>
    <ul><li>정확할수록 PERFECT &gt; GREAT &gt; GOOD. 100만 점 만점, S~D 랭크</li>
@@ -1682,48 +1681,28 @@ function finish(failed){
 
 /* ---------- 온라인 랭킹 ----------
    곡·키 모드·난이도마다 따로 순위표. 닉네임마다 최고 점수 하나만 남깁니다.
-   점수는 인터넷의 무료 저장 공간(jsonblob.com)에 모아 두고, 이 게임을 연 사람 모두가 같은 표를 봅니다. */
-// 랭킹 방 번호: 친구가 받은 링크(?r=번호)에 들어 있고, 한 번 열면 이 기기에 기억됩니다.
-// 방이 없으면 결과 화면에서 '우리 랭킹 만들기'로 새로 만들 수 있어요.
-let RANK_ID = '';
-try {
-  const q = new URLSearchParams(location.search).get('r');
-  if (q && /^[A-Za-z0-9-]{6,64}$/.test(q)) localStorage.setItem('bitlane:rank', q);
-  RANK_ID = localStorage.getItem('bitlane:rank') || '';
-} catch(e) {}
-const RANK_API = 'https://jsonblob.com/api/jsonBlob';
-const rankUrl = () => RANK_API + '/' + RANK_ID;
-async function rankCreate(){
-  const r = await fetch(RANK_API, {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify({b: {}})});
-  if (!r.ok) throw new Error('랭킹 만들기 실패 ' + r.status);
-  const loc = r.headers.get('X-jsonblob-id') || r.headers.get('X-jsonblob') || r.headers.get('Location') || '';
-  const id = (loc.match(/([A-Za-z0-9-]{6,64})\/?$/) || [])[1];
-  if (!id) throw new Error('방 번호를 받지 못했어요');
-  RANK_ID = id; try { localStorage.setItem('bitlane:rank', id); } catch(e) {}
-  return id;
-}
+   점수는 구글 Firebase(Realtime Database)에 모아 두고, 이 게임을 연 사람 모두가 같은 표를 봅니다.
+   지우기·더 낮은 점수로 바꾸기는 Firebase 규칙에서 막혀 있어요. */
+const FB_URL = '__FB_URL__'.replace(/\/+$/, '');
+const fbReady = () => /^https:\/\/[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/.test(FB_URL);
+const fbKey = x => String(x).replace(/[.#$\[\]\/\x00-\x1f\x7f]/g, '_').slice(0, 200) || '_';
 const rankKey = (S, K, d) => `${S.id}${ytShort(S) ? ':v1' + (ytCutAdj(S) ? 'c' + Math.round(ytCut(S)) : '') : ''}|${K}|${d}`; // 1절만/전체 곡은 순위표가 따로
-let rankCache = null, rankCacheAt = 0, lastRun = null;
-async function rankGet(fresh){
-  if (!RANK_ID) throw Object.assign(new Error('no room'), {noRoom: true});
-  if (!fresh && rankCache && performance.now() - rankCacheAt < 15000) return rankCache;
-  const r = await fetch(rankUrl(), {cache: 'no-store', headers: {Accept: 'application/json'}});
+const boardUrl = key => `${FB_URL}/boards/${encodeURIComponent(fbKey(key))}`;
+let lastRun = null;
+async function rankGet(key){
+  if (!fbReady()) throw Object.assign(new Error('not ready'), {notReady: true});
+  const r = await fetch(boardUrl(key) + '.json', {cache: 'no-store'});
   if (!r.ok) throw new Error('랭킹 서버 응답 ' + r.status);
   const j = await r.json();
-  rankCache = j && j.b ? j : {b: {}}; rankCacheAt = performance.now();
-  return rankCache;
+  return Object.values(j || {}).filter(x => x && typeof x.s === 'number').sort((a, b) => b.s - a.s || a.ts - b.ts);
 }
 async function rankSubmit(key, e){
-  const db = await rankGet(true);
-  const list = (db.b[key] || []).filter(x => x.n !== e.n);
-  const old = (db.b[key] || []).find(x => x.n === e.n);
-  if (old && old.s >= e.s) return {list: db.b[key], kept: old};
-  list.push(e); list.sort((a, b) => b.s - a.s || a.ts - b.ts);
-  db.b[key] = list.slice(0, 50);
-  const r = await fetch(rankUrl(), {method: 'PUT', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify(db)});
+  const list = await rankGet(key);
+  const old = list.find(x => x.n === e.n);
+  if (old && old.s >= e.s) return {list, kept: old};
+  const r = await fetch(`${boardUrl(key)}/${encodeURIComponent(fbKey(e.n))}.json`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(e)});
   if (!r.ok) throw new Error('랭킹 저장 실패 ' + r.status);
-  rankCache = db; rankCacheAt = performance.now();
-  return {list: db.b[key]};
+  return {list: [...list.filter(x => x.n !== e.n), e].sort((a, b) => b.s - a.s || a.ts - b.ts)};
 }
 function rankHTML(list, me){
   if (!list || !list.length) return '<li><small>아직 아무도 없어요. 첫 기록을 남겨 보세요!</small></li>';
@@ -1741,8 +1720,8 @@ async function rankAfter(failed, s){
   $('rksend').disabled = failed;
   $('rkmsg').textContent = failed ? '실패한 판은 랭킹에 올릴 수 없어요.' : (S.yt ? '유튜브 곡은 기기마다 노트가 조금 다를 수 있어요. ' : '') + '닉네임을 쓰고 랭킹 등록을 누르세요.';
   $('rklist').innerHTML = '<li><small>순위 불러오는 중…</small></li>';
-  try { const db = await rankGet(true); $('rklist').innerHTML = rankHTML(db.b[key], set.nick); }
-  catch(e) { $('rklist').innerHTML = e.noRoom ? '<li><small>아직 랭킹 방이 없어요. 랭킹 등록을 누르면 새로 만들어져요.</small></li>' : '<li><small>지금은 순위를 불러올 수 없어요 (인터넷 연결을 확인해 주세요).</small></li>'; }
+  try { $('rklist').innerHTML = rankHTML(await rankGet(key), set.nick); }
+  catch(e) { $('rklist').innerHTML = e.notReady ? '<li><small>랭킹 서버를 준비하는 중이에요. 조금만 기다려 주세요.</small></li>' : '<li><small>지금은 순위를 불러올 수 없어요 (인터넷 연결을 확인해 주세요).</small></li>'; }
 }
 $('rksend').addEventListener('click', async () => {
   if (!lastRun) return;
@@ -1750,15 +1729,14 @@ $('rksend').addEventListener('click', async () => {
   if (!n) { $('rkmsg').textContent = '닉네임을 먼저 써 주세요.'; $('rknick').focus(); return; }
   set.nick = n; save();
   $('rksend').disabled = true; $('rkmsg').textContent = '올리는 중…';
-  let made = false;
-  if (!RANK_ID) { try { await rankCreate(); made = true; } catch(e) { $('rkmsg').textContent = '랭킹 방을 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; $('rksend').disabled = false; return; } }
+  if (!fbReady()) { $('rkmsg').textContent = '랭킹 서버를 준비하는 중이라 아직 등록할 수 없어요.'; $('rksend').disabled = false; return; }
   try {
     const res = await rankSubmit(lastRun.key, {n, s: lastRun.s, d: lastRun.d, sp: lastRun.sp, r: lastRun.r + (lastRun.c ? ' ' + lastRun.c : ''), ts: Date.now()});
     const pos = res.list.findIndex(x => x.n === n) + 1;
-    $('rkmsg').textContent = (made ? '우리 랭킹 방을 새로 만들었어요! 메뉴 맨 아래 🔗 친구에게 링크 보내기로 링크를 보내야 친구도 같은 순위표를 봐요. ' : '') + (res.kept ? `${n}님의 예전 기록(${res.kept.s.toLocaleString('ko-KR')})이 더 높아서 그대로 뒀어요. 지금 ${pos}등이에요.` : `등록했어요! ${n}님은 ${pos}등이에요.`);
+    $('rkmsg').textContent = (res.kept ? `${n}님의 예전 기록(${res.kept.s.toLocaleString('ko-KR')})이 더 높아서 그대로 뒀어요. 지금 ${pos}등이에요.` : `등록했어요! ${n}님은 ${pos}등이에요.`);
     $('rklist').innerHTML = rankHTML(res.list, n);
     lastRun = null;
-  } catch(e) { $('rkmsg').textContent = '등록하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; $('rksend').disabled = false; }
+  } catch(e) { $('rkmsg').textContent = '등록하지 못했어요 (' + e.message + '). 인터넷 연결을 확인하고 다시 눌러 주세요.'; $('rksend').disabled = false; }
 });
 $('rknick').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('rksend').click(); });
 // 메뉴의 순위 보기
@@ -1771,8 +1749,8 @@ async function drawBoard(fresh){
   for (const b of $('bdd').children) b.setAttribute('aria-pressed', +b.dataset.d === bd.d);
   $('bdmsg').textContent = S.yt ? '유튜브 곡은 기기마다 노트가 조금 다를 수 있어요.' : '';
   $('bdlist').innerHTML = '<li><small>불러오는 중…</small></li>';
-  try { const db = await rankGet(fresh); $('bdlist').innerHTML = rankHTML(db.b[rankKey(S, bd.K, bd.d)], set.nick); }
-  catch(e) { $('bdlist').innerHTML = e.noRoom ? '<li><small>아직 랭킹 방이 없어요. 한 판 끝내고 랭킹 등록을 누르면 만들어져요. 친구가 보낸 링크로 열면 친구의 방이 보여요.</small></li>' : '<li><small>지금은 순위를 불러올 수 없어요 (인터넷 연결을 확인해 주세요).</small></li>'; }
+  try { $('bdlist').innerHTML = rankHTML(await rankGet(rankKey(S, bd.K, bd.d)), set.nick); }
+  catch(e) { $('bdlist').innerHTML = e.notReady ? '<li><small>랭킹 서버를 준비하는 중이에요. 조금만 기다려 주세요.</small></li>' : '<li><small>지금은 순위를 불러올 수 없어요 (인터넷 연결을 확인해 주세요).</small></li>'; }
 }
 $('bdk').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bd.K = +b.dataset.k; drawBoard(); } });
 $('bdd').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bd.d = +b.dataset.d; drawBoard(); } });
@@ -2303,14 +2281,14 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 19:55';
+const BUILD = 'v2026-12-31 20:15';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });
 ytSecShow(!!set.ytOpen);
 // 친구에게 링크 보내기: 공유 창이 있으면 쓰고, 없으면 주소를 복사합니다
 const SHARE_BASE = 'https://leetjdxor49614.github.io/Beatlane/';
-const shareUrl = () => SHARE_BASE + (RANK_ID ? '?r=' + RANK_ID : '');
+const shareUrl = () => SHARE_BASE;
 $('share').addEventListener('click', async () => {
   const data = {title: '비트 레인', text: '내가 만든 리듬게임 비트 레인 해 봐!', url: shareUrl()};
   try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; }

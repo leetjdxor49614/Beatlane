@@ -213,7 +213,7 @@ window.addEventListener('error', function (e) {
    <li><b>끌어치기</b>: 노트가 동시에 내려오면 한 손가락을 누른 채 옆으로 쓸어도 돼요. 어느 칸이든, 왼쪽·오른쪽 어느 방향이든, 여러 칸을 한 번에 지나가도 돼요</li>
    <li>폰·패드는 화면 크기와 방향에 맞춰 칸·노트 크기가 자동으로 맞춰져요 (돌려도 다시 맞춤)</li>
    <li>기본 키: 4키 <b>DFJK</b> · 5키 <b>DF Space JK</b> · 6키 <b>SDF JKL</b></li><li><b>⚙️ 게임 설정</b>에서 칸마다 다른 키로 바꿀 수 있어요 (키 모드마다 따로 기억, 한/영 상관없음, ↺ 기본 키로 되돌리기)</li>
-   <li><b>Esc</b> 일시정지, <b>R</b> 다시, <b>Q</b> 나가기</li></ul></details>
+   <li><b>Esc</b> 일시정지, <b>R</b> 다시, <b>Q</b> 나가기. 일시정지 화면의 <b>⚙️ 게임 설정</b>에서 꾸미기·소리·속도·키를 바꾸고 이어서 할 수 있어요 (키 모드는 곡 선택에서만)</li></ul></details>
   <details><summary>🏆 온라인 랭킹</summary>
    <ul><li>판이 끝나면 닉네임을 쓰고 <b>랭킹 등록</b>. 게임을 연 친구 모두가 같은 순위표를 봐요</li>
    <li>메뉴의 <b>🏆 랭킹 보기</b>나 곡 아래 <b>🏆 순위 보기</b>. 유튜브 곡도 영상을 다시 불러오지 않고 곡 목록에서 골라 볼 수 있어요. 키·난이도는 "모든"으로 한꺼번에 볼 수 있어요</li>
@@ -290,6 +290,7 @@ window.addEventListener('error', function (e) {
    <button class="p" id="resume">계속하기 (Esc)</button>
    <button id="retry1">처음부터 (R)</button>
    <button id="quit1">곡 선택으로 (Q)</button>
+   <button id="setbtn2">⚙️ 게임 설정</button>
    <button id="helpbtn2">게임 설명</button>
   </div>
   <div class="pvol">
@@ -308,6 +309,7 @@ window.addEventListener('error', function (e) {
     <div class="seg" id="kmode">
      <button data-k="4">4키</button><button data-k="5">5키</button><button data-k="6">6키</button>
     </div>
+    <p class="hint" id="kmodelock" hidden>곡을 하는 중에는 키 모드(4·5·6키)를 바꿀 수 없어요. 곡 선택으로 나가서 바꿔 주세요.</p>
     <div class="keys" id="keyguide"></div>
     <p class="hint" id="keyhint">키를 누르면 다른 키로 바꿀 수 있어요. 한/영 상태와 상관없이 같은 키로 인식해요.</p>
     <div class="lookrow"><button id="keyreset" class="lookbtn">↺ 기본 키로 되돌리기</button></div>
@@ -2180,7 +2182,14 @@ $('bdd').addEventListener('click', e => { const b = e.target.closest('button'); 
 $('allrank').addEventListener('click', () => openBoard(set.song));
 // 게임 설정 화면 (키 모드·꾸미기·소리·속도 등)
 $('setbtn').addEventListener('click', () => { show('settings'); $('settings').scrollTop = 0; if (!setPvOn) { setPvOn = true; requestAnimationFrame(setPvLoop); } });
-const closeSet = () => { keyCap = null; show('menu'); renderMenu(); };
+// 일시정지 중에 연 게임 설정은 닫으면 일시정지 화면으로 돌아가 곡을 이어서 해요. 키 모드는 곡 도중엔 잠금(노트가 달라지므로)
+let setFrom = 'menu';
+const closeSet = () => { keyCap = null; if (setFrom === 'pause' && state === 'pause') { setFrom = 'menu'; lockKmode(false); show('pause'); renderMenu(); return; } setFrom = 'menu'; show('menu'); renderMenu(); };
+function lockKmode(on){
+  for (const b of $('kmode').children) b.disabled = on;
+  $('kmodelock').hidden = !on;
+}
+$('setbtn2').addEventListener('click', () => { setFrom = 'pause'; lockKmode(true); show('settings'); $('settings').scrollTop = 0; if (!setPvOn) { setPvOn = true; requestAnimationFrame(setPvLoop); } });
 $('setclose').addEventListener('click', closeSet); $('setdone').addEventListener('click', closeSet);
 $('bdclose').addEventListener('click', () => { show('menu'); renderMenu(); });
 
@@ -2606,7 +2615,7 @@ addEventListener('keydown', e => {
   if (!$('help').classList.contains('hidden')) { if (e.code === 'Escape' || (e.code === 'Enter' && e.target.tagName !== 'SUMMARY')) { e.preventDefault(); closeHelp(); } return; }
   if (!$('settings').classList.contains('hidden')) {
     if (e.code === 'Escape') { e.preventDefault(); closeSet(); return; }
-    if (/^Digit[456]$/.test(e.code) && e.target.tagName !== 'INPUT') { set.K = +e.code.slice(5); renderMenu(); }
+    if (/^Digit[456]$/.test(e.code) && e.target.tagName !== 'INPUT' && setFrom !== 'pause') { set.K = +e.code.slice(5); renderMenu(); }
     return;
   }
   if (!$('board').classList.contains('hidden')) { if (e.code === 'Escape') { e.preventDefault(); $('bdclose').click(); } return; }
@@ -2766,7 +2775,7 @@ function renderMenu(){
 $('kmode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { set.K = +b.dataset.k; keyCap = null; renderMenu(); } });
 // 키 설정: 칸의 키를 누르고 → 바꿀 키를 누르기. 다른 칸이 쓰던 키면 서로 바꿈
 $('keyguide').addEventListener('click', e => { const b = e.target.closest('kbd'); if (!b) return; const i = +b.dataset.i; keyCap = keyCap && keyCap.i === i ? null : {K: set.K, i}; $('keyhint').textContent = keyCap ? `${i + 1}번째 칸에 쓸 키를 눌러 주세요 (Esc 취소)` : '키를 누르면 다른 키로 바꿀 수 있어요. 한/영 상태와 상관없이 같은 키로 인식해요.'; renderMenu(); });
-$('keyreset').addEventListener('click', () => { KEYMAPS[set.K] = DEFKEYS[set.K].slice(); delete set.keymap[set.K]; keyCap = null; save(); renderMenu(); });
+$('keyreset').addEventListener('click', () => { KEYMAPS[set.K] = DEFKEYS[set.K].slice(); if (G && G.K === set.K) G.keys = KEYMAPS[set.K]; delete set.keymap[set.K]; keyCap = null; save(); renderMenu(); });
 function captureKey(e){
   e.preventDefault(); e.stopImmediatePropagation();
   const {K, i} = keyCap, hint = $('keyhint');
@@ -2775,6 +2784,7 @@ function captureKey(e){
   const m = KEYMAPS[K].slice(), j = m.indexOf(e.code);
   if (j >= 0 && j !== i) m[j] = m[i]; // 다른 칸이 쓰던 키면 서로 바꾸기
   m[i] = e.code; KEYMAPS[K] = m; set.keymap[K] = m.slice(); keyCap = null; save();
+  if (G && G.K === K) G.keys = m; // 일시정지 중에 바꿔도 바로 적용
   hint.textContent = j >= 0 && j !== i ? `${j + 1}번째 칸이 쓰던 키라서 두 칸의 키를 서로 바꿨어요.` : `${i + 1}번째 칸 키를 ${KEYNAME(e.code)}(으)로 바꿨어요.`;
   renderMenu();
 }
@@ -2860,7 +2870,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 21:55';
+const BUILD = 'v2026-12-31 22:44';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('modetabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.mode = b.dataset.mode; renderMenu(); });

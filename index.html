@@ -201,6 +201,7 @@ window.addEventListener('error', function (e) {
   <p class="tip">궁금한 제목을 누르면 설명이 열려요.</p>
   <details><summary>터치·키보드 조작</summary>
    <ul><li>패드·폰: 판정선 아래 칸을 손가락으로 누르기. 왼쪽 위 버튼으로 일시정지</li>
+   <li><b>끌어치기</b>: 노트가 동시에 내려오면 한 손가락을 누른 채 옆으로 쓸어도 돼요. 어느 칸이든, 왼쪽·오른쪽 어느 방향이든, 여러 칸을 한 번에 지나가도 돼요</li>
    <li>4키 <b>DFJK</b> · 5키 <b>DF Space JK</b> · 6키 <b>SDF JKL</b></li>
    <li><b>Esc</b> 일시정지, <b>R</b> 다시, <b>Q</b> 나가기</li></ul></details>
   <details><summary>점수·HP·피버</summary>
@@ -1527,14 +1528,14 @@ function judge(kind, lane){
   if (G.life <= 0) finish(true);
 }
 
-function press(lane){
+function press(lane, quiet){
   pressed[lane] = true; beam[lane] = performance.now();
   if (state !== 'play') { hitSound(); return; }
   const now = songNow();
   const list = G.lanes[lane];
   const n = list[G.ptr[lane]];
   const dt = n ? Math.abs(now - n.t) : 9;
-  if (dt > WIN.good) { hitSound(); return; }
+  if (dt > WIN.good) { if (!quiet) hitSound(); return; }
   const kind = dt <= WIN.perfect ? 'perfect' : dt <= WIN.great ? 'great' : 'good';
   n.done = true; n.res = kind; G.ptr[lane]++;
   if (set.keysnd && n.snd && bus) playEv(bus, n.snd, ac.currentTime); else hitSound();
@@ -1997,7 +1998,36 @@ cv.addEventListener('pointerdown', e => {
   touches.set(e.pointerId, lane);
   press(lane);
 });
-const up = e => { if (!touches.has(e.pointerId)) return; const l = touches.get(e.pointerId); touches.delete(e.pointerId); if ([...touches.values()].includes(l)) return; if (state === 'rec') { if (rec) recRelease(l); } else release(l); };
+// 끌어치기: 손가락을 누른 채 옆 칸으로 밀면 지나가는 칸도 눌린 것으로 칩니다
+// (동시에 내려오는 노트를 D→F, F→D처럼 한 손가락으로 쓸어서 칠 수 있어요)
+const keepHold = new Map();
+cv.addEventListener('pointermove', e => {
+  if (state !== 'play' || !G || !touches.has(e.pointerId)) return;
+  const {lw, fx: x0} = geom(G.K);
+  const lane = clamp(Math.floor((e.clientX - x0) / lw), 0, G.K - 1);
+  let old = touches.get(e.pointerId);
+  if (lane === old) return;
+  e.preventDefault();
+  const dir = lane > old ? 1 : -1;
+  while (old !== lane) {
+    const next = old + dir;
+    touches.set(e.pointerId, next);
+    // 롱노트를 누르고 있던 칸은 손가락을 뗄 때까지 계속 누른 것으로 둡니다
+    if (G.hold[old]) { if (!keepHold.has(e.pointerId)) keepHold.set(e.pointerId, new Set()); keepHold.get(e.pointerId).add(old); }
+    else if (![...touches.values()].includes(old)) release(old);
+    press(next, true);
+    old = next;
+  }
+});
+const up = e => {
+  if (!touches.has(e.pointerId)) return;
+  const l = touches.get(e.pointerId); touches.delete(e.pointerId);
+  const kept = keepHold.get(e.pointerId); keepHold.delete(e.pointerId);
+  const still = [...touches.values()];
+  if (kept) for (const k of kept) if (!still.includes(k) && k !== l) release(k);
+  if (still.includes(l)) return;
+  if (state === 'rec') { if (rec) recRelease(l); } else release(l);
+};
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
 /* ---------- 메뉴 ---------- */
@@ -2069,7 +2099,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 18:10';
+const BUILD = 'v2026-12-31 18:20';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });
@@ -2169,7 +2199,7 @@ try {
     });
   }
 } catch(e) {}
-window.__bitlane = {get state(){ return state; }, get G(){ return G; }, songNow, makeChart, SONGS, set};
+window.__bitlane = {get state(){ return state; }, get G(){ return G; }, songNow, makeChart, SONGS, set, geom};
 }
 </script>
 </body>

@@ -1264,6 +1264,7 @@ async function loadYouTube(url, force){
     events: {
       onReady: () => {
         try { ytPlayer.setVolume(volM()); } catch(e) {}
+        try { const t0 = ytPlayer.getVideoData && ytPlayer.getVideoData().title; if (t0) ytTitleSet(id, t0); } catch(e) {}
         const dur = ytPlayer.getDuration() || 180, title = (ytPlayer.getVideoData && ytPlayer.getVideoData().title) || ('유튜브 ' + id);
         const S = {id: 'yt:' + id, vid: id, yt: true, name: title, mood: '유튜브', bpm: '-', levels: [1, 1, 1], charts: {}, col: ['#ff0033', '#f1fbf6']};
         S.built = {ev: [], leads: [], barType: [], barKt: [], beat: .5, e8: .25, bar: 2, pitches: [], nP: 11, len: dur};
@@ -1747,7 +1748,7 @@ function rankHTML(list, me){
 const nickOk = n => n.replace(/\s+/g, ' ').trim().slice(0, 12);
 async function rankAfter(failed, s){
   const S = G.S, key = rankKey(S, G.K, set.diff);
-  lastRun = failed ? null : {key, s, d: set.diff, sp: +set.speed, t: String(S.name).slice(0, 80), k: G.K, r: rankOf(s), c: G.cnt.miss === 0 ? (G.cnt.good + G.cnt.great === 0 ? 'AP' : 'FC') : ''};
+  lastRun = failed ? null : {key, s, d: set.diff, sp: +set.speed, t: String(S.yt && /^유튜브 [\w-]{11}$/.test(S.name) ? (ytTitleGet(S.vid) || '') : S.name).slice(0, 80), k: G.K, r: rankOf(s), c: G.cnt.miss === 0 ? (G.cnt.good + G.cnt.great === 0 ? 'AP' : 'FC') : ''};
   $('rknick').value = set.nick || '';
   $('rksend').disabled = failed;
   $('rkmsg').textContent = failed ? '실패한 판은 랭킹에 올릴 수 없어요.' : (S.yt ? '유튜브 곡은 기기마다 노트가 조금 다를 수 있어요. ' : '') + '닉네임을 쓰고 랭킹 등록을 누르세요.';
@@ -1772,6 +1773,20 @@ $('rksend').addEventListener('click', async () => {
 });
 $('rknick').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('rksend').click(); });
 // 메뉴의 순위 보기
+// 유튜브 영상 제목 찾기: 이 기기에 기억한 제목 → 유튜브 공개 정보(oEmbed) → 못 찾으면 '유튜브 곡'
+const ytTitles = {};
+function ytTitleGet(vid){ try { return localStorage.getItem('bitlane:yttitle:' + vid) || ''; } catch(e) { return ''; } }
+function ytTitleSet(vid, t){ if (!t) return; try { localStorage.setItem('bitlane:yttitle:' + vid, t); } catch(e) {} }
+async function ytTitleFetch(vid){
+  if (ytTitles[vid] !== undefined) return ytTitles[vid];
+  const known = ytTitleGet(vid); if (known) return (ytTitles[vid] = known);
+  ytTitles[vid] = '';
+  const u = encodeURIComponent('https://www.youtube.com/watch?v=' + vid);
+  for (const url of ['https://www.youtube.com/oembed?format=json&url=' + u, 'https://noembed.com/embed?url=' + u]) {
+    try { const r = await fetch(url); if (!r.ok) continue; const j = await r.json(); if (j && j.title) { ytTitleSet(vid, j.title); return (ytTitles[vid] = j.title); } } catch(e) {}
+  }
+  return '';
+}
 // 랭킹 보기: 서버에 기록된 모든 곡(유튜브 곡은 영상을 다시 불러오지 않아도 됨)을 골라서 볼 수 있어요
 const bd = {song: '', K: 0, d: -1, all: null};
 const boardSong = key => { const base = key.split('|')[0]; return base.replace(/:v1(c\d+)?$/, ''); };
@@ -1793,8 +1808,14 @@ async function drawBoard(fresh){
     for (const S of SONGS) songs.set(fbKey(S.id.replace(/:my$/, '')), S.name);
     for (const [key, ents] of Object.entries(bd.all)) {
       const id = boardSong(key);
-      if (!songs.has(id)) { const t = Object.values(ents || {}).map(x => x && x.t).find(Boolean); songs.set(id, t || (id.startsWith('yt:') ? '유튜브 ' + id.slice(3) : id)); }
+      if (!songs.has(id)) { const t = Object.values(ents || {}).map(x => x && x.t).find(x => x && !/^유튜브 [\w-]{11}$/.test(x)); songs.set(id, t || (id.startsWith('yt:') ? (ytTitleGet(id.slice(3).replace(/:my$/, '')) || '') : id)); }
     }
+    // 제목이 없는 유튜브 곡은 유튜브에서 제목을 찾아 채웁니다 (찾으면 목록을 다시 그림)
+    const vidOf = id => id.slice(3).replace(/:my$/, '');
+    const missing = [...songs].filter(([id, nm]) => (!nm || /^유튜브 [\w-]{11}$/.test(nm)) && id.startsWith('yt:')).map(([id]) => id);
+    const todo = missing.filter(id => ytTitles[vidOf(id)] === undefined);
+    for (const id of missing) songs.set(id, ytTitles[vidOf(id)] || (todo.includes(id) ? '유튜브 곡 (제목 찾는 중…)' : '유튜브 곡 (제목을 못 찾았어요)'));
+    if (todo.length) Promise.all(todo.map(id => ytTitleFetch(vidOf(id)))).then(() => { if (!$('board').classList.contains('hidden')) drawBoard(); });
     if (!songs.has(bd.song)) bd.song = [...songs.keys()][0] || '';
     $('bdsong').innerHTML = [...songs].map(([id, nm]) => `<option value="${esc(id)}"${id === bd.song ? ' selected' : ''}>${id.startsWith('yt:') ? '📺 ' : '🎵 '}${esc(nm)}</option>`).join('');
     const rows = [];
@@ -2348,7 +2369,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 20:40';
+const BUILD = 'v2026-12-31 20:50';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });

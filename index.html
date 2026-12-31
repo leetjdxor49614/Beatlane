@@ -19,7 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 .screen{position:fixed;inset:0;overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;background:rgba(9,34,42,.82);background:color-mix(in srgb,var(--deep) 84%,transparent)}
 .screen.hidden{display:none}
 .box{width:100%;max-width:1000px;margin:auto}
@@ -163,7 +163,7 @@ window.addEventListener('error', function (e) {
   (document.body || document.documentElement).appendChild(d);
 });
 </script>
-<canvas id="cv"></canvas>
+<canvas id="cv" tabindex="-1"></canvas>
 <div id="yttap" hidden>▶ 영상을 한 번 눌러 주세요</div>
 
 <div id="ytwrap" hidden><div class="ytbar"><span class="grip" id="ytgrip" title="끌어서 옮기기">⠿</span><button id="ytdock" aria-pressed="true" title="칸 옆 자리에 붙이기">붙이기</button><button data-yp="l" title="왼쪽 위로">◤</button><button data-yp="r" title="오른쪽 위로">◥</button><button id="ytsize" title="크기">크게</button><button id="ytlock" aria-pressed="false" title="고정">고정</button></div><div id="ytbox"><div id="ytplayer"></div></div></div>
@@ -1240,7 +1240,7 @@ function geom(K){
   const pps = H * (.44 + .12 * set.speed) * (top ? (jy - top) / jy : 1);
   return {lw, fx, jy, pps, top};
 }
-let keyCap = null, lastDock = '', hudY = 0, ytMoreOpen = false, ytNeedTap = false, ytTapCheck = 0;
+let keyCap = null, lastDock = '', hudY = 0, ytMoreOpen = false, ytNeedTap = false, ytTapCheck = 0, ytBufAt = 0;
 const YT_BOX = () => ({w: innerWidth < 520 ? 200 : 240, h: 200});
 // ⚠ 앱 출시 전: false로 바꾸면 '노트 가운데 + 영상 오른쪽(영상 위를 덮지 않음)' 배치로 돌아갑니다 (유튜브 규칙)
 const YT_BEHIND = true;
@@ -2052,7 +2052,8 @@ function draw(ts){
   // 영상을 뒤에 깔았는데 재생이 안 되면: 영상을 앞으로 꺼내고 '영상을 한 번 눌러 주세요' 안내, 재생되면 다시 뒤로
   if (G && G.yt && ytPlayer && lastDock.startsWith('bg') && (ytNeedTap || (ytTapCheck && pn > ytTapCheck))) {
     let st = -1; try { st = ytPlayer.getPlayerState(); } catch(e) {}
-    const need = state === 'play' && !G.ytWait && st !== 1 && st !== 0;
+    if (st !== 3) ytBufAt = 0; else if (!ytBufAt) ytBufAt = pn;
+    const need = state === 'play' && !G.ytWait && (st === -1 || st === 2 || st === 5 || (st === 3 && pn - ytBufAt > 5000)); // 불러오는 중(3)은 5초까지 기다림
     if (need !== ytNeedTap) { ytNeedTap = need; $('yttap').hidden = !need; ytPlace(); }
     ytTapCheck = need ? 0 : (state === 'play' ? pn + 1000 : 0);
   }
@@ -2372,7 +2373,13 @@ addEventListener('keyup', e => {
   if (lane >= 0) release(lane);
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') { for (let i = 0; i < pressed.length; i++) if (pressed[i]) release(i); pauseGame(); } });
-addEventListener('blur', () => { if (state === 'play') { for (let i = 0; i < pressed.length; i++) if (pressed[i]) release(i); pauseGame(); } });
+// 창을 떠나면 일시정지. 단, 유튜브 영상 안으로 포커스가 옮겨간 것(새 영상 시작·영상 누르기)은 창을 떠난 게 아니라서 멈추지 않고 키 입력을 게임으로 되돌림
+addEventListener('blur', () => setTimeout(() => {
+  if (state !== 'play') return;
+  const a = document.activeElement;
+  if (a && a.tagName === 'IFRAME' && !document.hidden) { a.blur(); try { cv.focus({preventScroll: true}); } catch(e) {} return; }
+  for (let i = 0; i < pressed.length; i++) if (pressed[i]) release(i); pauseGame();
+}, 0));
 
 // 터치 (화면을 레인별로 누르기)
 const touches = new Map();
@@ -2531,7 +2538,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 20:42';
+const BUILD = 'v2026-12-31 20:56';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('modetabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.mode = b.dataset.mode; renderMenu(); });
@@ -2631,7 +2638,7 @@ try {
     });
   }
 } catch(e) {}
-window.__bitlane = {get state(){ return state; }, get G(){ return G; }, songNow, makeChart, SONGS, set, geom, finish};
+window.__bitlane = {get state(){ return state; }, get ytPlayer(){ return ytPlayer; }, get G(){ return G; }, songNow, makeChart, SONGS, set, geom, finish};
 }
 </script>
 </body>

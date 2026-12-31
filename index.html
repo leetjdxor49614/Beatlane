@@ -31,7 +31,7 @@ h2{font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--dim);margin:20px 0 8p
 .grid.one{grid-template-columns:minmax(0,1fr);max-width:680px;margin:0 auto}
 .setbox{max-width:560px}
 .bdyt{margin:-2px 0 10px;text-align:left}.bdyt a{display:block;margin-bottom:6px;color:var(--lime);font-weight:700;word-break:break-all}
-.hsrow{margin:4px 0 10px}.hsrow>span{display:block;margin-bottom:6px;font-weight:700}.hsrow small{color:var(--dim);font-weight:500}.hsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.hsel button{padding:10px 4px;font-size:13px}.hpsel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.hpsel button{padding:8px 2px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}.hpsel canvas{position:static;width:22px;height:64px}@media(max-width:420px){.hpsel{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.hsel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hsrow{margin:4px 0 10px}.hsrow>span{display:block;margin-bottom:6px;font-weight:700}.hsrow small{color:var(--dim);font-weight:500}.hspanel{margin:8px 0 4px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--deep) 70%,transparent)}.hspanel h3{margin:12px 0 6px;font-size:14px;color:var(--dim)}.hstop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.hstop label.row{margin:0;flex:1;min-width:170px;grid-template-columns:auto minmax(80px,1fr) auto}.hsroll{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700}.hsel button,.hpsel button{min-height:0}.hsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.hsel button{padding:8px 4px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25}.hsel button i{font-style:normal;font-size:18px}.hsel button small{color:var(--dim);font-size:11px}.hsel button[aria-pressed=true] small{color:inherit}.hpsel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.hpsel button{padding:8px 2px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}.hpsel canvas{position:static;width:22px;height:64px}@media(max-width:420px){.hpsel{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.hsel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .modetabs{margin:10px 0 12px}#start:disabled{opacity:.55;font-size:16px}.modetabs button{font-size:17px;font-weight:800;padding:14px 8px}
 .setbtn{background:var(--panel);border:2px solid var(--line);color:var(--ink);display:flex;justify-content:space-between;align-items:center;width:100%;margin:6px 0 4px;padding:14px 16px;border-radius:14px;font-weight:800;text-align:left}.setbtn small{font-weight:600;color:var(--dim)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -42,6 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 .seg button.e[aria-pressed=true]{background:#7fe0b0;border-color:#7fe0b0}
 .seg button.n[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
 .seg button.h[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.seg.hsel,.seg.hpsel{display:grid}.seg.hsel button,.seg.hpsel button{font-size:14px;padding:8px 4px;min-height:0;border-radius:12px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .keys{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .keys kbd{min-width:44px;height:44px;display:grid;place-items:center;padding:0 10px;border-radius:8px;background:var(--deep);border:2px solid var(--line);border-bottom-width:5px;font:700 16px/1 "Noto Sans KR",sans-serif}
@@ -246,10 +247,10 @@ window.addEventListener('error', function (e) {
    <li><b>💥 타격 이펙트 바꾸기</b>에서 칠 때 나오는 효과를 골라요: 물결 링, 불꽃, 별, 꽃잎, 번개, 픽셀, 빛만, 끄기</li>
    <li><b>타격감</b>을 켜면 칠 때 버튼이 통통 튀고 빛나요. 안드로이드는 살짝 진동도 와요</li></ul></details>
   <details><summary>⚙️ 게임 설정</summary>
-   <ul><li>메뉴 위 <b>⚙️ 게임 설정</b> 버튼: 키 모드(4·5·6키)와 칸별 키 바꾸기, 꾸미기, 체력바 모양(기본·네온·불꽃·번개·액체·별빛), 소리, 노트 속도, 싱크를 여기서 바꿔요. 버튼에 지금 키 모드가 보여요</li>
+   <ul><li>메뉴 위 <b>⚙️ 게임 설정</b> 버튼: 키 모드(4·5·6키)와 칸별 키 바꾸기, 꾸미기(테마·노트·이펙트·체력바·타격음), 소리, 노트 속도, 싱크를 여기서 바꿔요. 버튼에 지금 키 모드가 보여요</li>
    <li><b>노트 속도</b>: 내려오는 빠르기 (모든 칸 같은 속도)</li>
    <li><b>싱크 조절</b>: 소리와 노트가 어긋날 때</li>
-   <li><b>타격음 종류</b>: 탁, 나무 블록, 박수, 북, 맑은 종, 줄 튕김, 부드러운 퐁, 딸깍 중에 골라요 (누르면 미리 들려요)</li>
+   <li><b>꾸미기</b>의 <b>🔊 타격음 바꾸기</b>를 누르면 16가지 소리(새 전자음 8 + 기존 소리 8)가 펼쳐져요. 누르면 미리 들리고, 연타로 듣기·울림·음량도 있어요</li><li><b>❤️ 체력바 모양 바꾸기</b>도 누르면 6가지 모양이 펼쳐져요</li>
    <li><b>키음</b>(치면 멜로디 연주), <b>빈 칸 타격음</b>, <b>가벼운 그래픽 모드</b>, <b>FPS 표시</b> 켜기/끄기</li></ul></details>
   <details><summary>친구에게 보내기·업데이트</summary>
    <ul><li>메뉴의 <b>🔗 친구에게 링크 보내기</b>로 게임 주소를 보낼 수 있어요</li>
@@ -311,12 +312,20 @@ window.addEventListener('error', function (e) {
     <h2>꾸미기</h2>
     <div class="lookrow"><button id="lookbtn" class="lookbtn">🎨 테마 · 노트 모양 바꾸기<small id="lookcur"></small></button></div>
     <div class="lookrow" style="margin-top:8px"><button id="fxbtn" class="lookbtn">💥 타격 이펙트 바꾸기<small id="fxcur"></small></button></div>
+    <div class="lookrow" style="margin-top:8px"><button id="hpbtn" class="lookbtn" aria-expanded="false">❤️ 체력바 모양 바꾸기<small id="hpcur"></small></button></div>
+    <div id="hppanel" class="hspanel" hidden><div class="seg hpsel" id="hpsel"></div></div>
+    <div class="lookrow" style="margin-top:8px"><button id="hsbtn" class="lookbtn" aria-expanded="false">🔊 타격음 바꾸기<small id="hscur"></small></button></div>
+    <div id="hspanel" class="hspanel" hidden>
+     <div class="hstop"><button id="hsroll" class="hsroll">▶ 선택한 소리 연타로 듣기</button>
+      <label class="row"><span>울림</span><input id="hsring" type="range" min="0" max="100" step="5" value="40" aria-label="울림"></label>
+      <label class="row"><span>음량</span><input class="volh" type="range" min="0" max="100" step="5" value="80" aria-label="타격음 음량"><span class="volhv">80</span></label></div>
+     <h3>새 전자음</h3><div class="seg hsel" id="hsel1"></div>
+     <h3>기존 소리</h3><div class="seg hsel" id="hsel2"></div>
+    </div>
     <label class="chk"><input id="impact" type="checkbox" checked> 타격감: 칠 때 버튼이 통통 튀고 빛나요 (진동 포함)</label>
     <h2>설정</h2>
 <label class="row"><span>음악 소리</span><input class="volm" type="range" min="0" max="100" step="5" value="80" aria-label="음악 소리"><span class="volmv">80</span></label>
     <label class="row"><span>타격음</span><input class="volh" type="range" min="0" max="100" step="5" value="80" aria-label="타격음"><span class="volhv">80</span></label>
-    <div class="hsrow"><span>체력바 모양</span><div class="seg hpsel" id="hpsel"></div></div>
-    <div class="hsrow"><span>타격음 종류 <small>(누르면 들려요)</small></span><div class="seg hsel" id="hsel"></div></div>
     <p class="hint volios" hidden>아이폰·아이패드는 유튜브 영상 소리를 게임에서 조절할 수 없어요. 기기 옆 볼륨 버튼을 써 주세요.</p>
     <label class="row"><span>노트 속도</span><input id="speed" type="range" min="1" max="10" step="0.5" value="3"><span id="speedv">3.0</span></label>
     <label class="row"><span>싱크 조절</span><input id="offset" type="range" min="-150" max="150" step="5" value="0"><span id="offsetv">0ms</span></label>
@@ -1168,31 +1177,73 @@ function applyVol(){
 }
 // 타격음 종류 (짧고 가볍게: 소리 부품 1~3개, 0.03~0.3초)
 const HITSNDS = [
-  {id: 'tap', name: '탁 (기본)'}, {id: 'wood', name: '나무 블록'}, {id: 'clap', name: '박수'}, {id: 'drum', name: '북'},
-  {id: 'bell', name: '맑은 종'}, {id: 'pluck', name: '줄 튕김'}, {id: 'soft', name: '부드러운 퐁'}, {id: 'click', name: '딸깍'}
+  {id: 'synpluck', g: 1, ic: '〰️', name: '신스 플럭', d: '통통 튀는 음'},
+  {id: 'fmmetal', g: 1, ic: '⚛️', name: 'FM 메탈', d: '차가운 금속음'},
+  {id: 'acid', g: 1, ic: '🧪', name: '애시드', d: '쫀득하게 꺾임'},
+  {id: 'wobble', g: 1, ic: '🌊', name: '워블 베이스', d: '우웅 떨리는 저음'},
+  {id: 'glitch', g: 1, ic: '👾', name: '글리치', d: '삐빅 깨지는 음'},
+  {id: 'ekick', g: 1, ic: '🔊', name: '일렉 킥', d: '깊고 단단한 저음'},
+  {id: 'esnare', g: 1, ic: '🥁', name: '일렉 스네어', d: '탁 터지는 음'},
+  {id: 'robot', g: 1, ic: '🤖', name: '로봇 보이스', d: '와우 하는 음'},
+  {id: 'crystal', g: 2, ic: '💎', name: '크리스탈 벨', d: '맑고 높은 종'},
+  {id: 'laser', g: 2, ic: '⚡', name: '레이저', d: '퓨웅 내려가는 음'},
+  {id: 'kickclap', g: 2, ic: '👏', name: '킥과 박수', d: '쿵 짝'},
+  {id: 'glass', g: 2, ic: '🥂', name: '유리 파편', d: '챙그랑 반짝'},
+  {id: 'spark', g: 2, ic: '✨', name: '전기 스파크', d: '지직 튀는 음'},
+  {id: 'coin', g: 2, ic: '🪙', name: '8비트 코인', d: '띠링'},
+  {id: 'firework', g: 2, ic: '🎆', name: '폭죽', d: '펑 하고 반짝'},
+  {id: 'chord', g: 2, ic: '🎹', name: '신스 화음', d: '화음 한 번'}
 ];
+const HS_OLD = {tap: 'synpluck', wood: 'esnare', clap: 'kickclap', drum: 'ekick', bell: 'crystal', pluck: 'synpluck', soft: 'chord', click: 'glitch'};
+if (!HITSNDS.some(h => h.id === set.hitsound)) set.hitsound = HS_OLD[set.hitsound] || 'synpluck';
 function hitTone(t, f, dur, vol, type, f2){
   const o = ac.createOscillator(), g = ac.createGain();
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * .8);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(hitG); o.start(t); o.stop(t + dur + .02);
 }
+// 필터를 거치는 음 (필터 주파수가 ff → ff2로 움직임, lfo면 떨림)
+function hitVoice(t, {f, f2, dur, vol, type = 'sawtooth', ft = 'lowpass', ff = 3000, ff2, Q = 1, lfo}){
+  const o = ac.createOscillator(), fl = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * .8);
+  fl.type = ft; fl.Q.value = Q; fl.frequency.setValueAtTime(ff, t); if (ff2) fl.frequency.exponentialRampToValueAtTime(ff2, t + dur);
+  let l = null;
+  if (lfo) { l = ac.createOscillator(); const lg = ac.createGain(); l.frequency.value = lfo[0]; lg.gain.value = lfo[1]; l.connect(lg).connect(fl.frequency); l.start(t); l.stop(t + dur + .02); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(fl).connect(g).connect(hitG); o.start(t); o.stop(t + dur + .02);
+}
+function hitFM(t, f, ratio, depth, dur, vol){
+  const c = ac.createOscillator(), m = ac.createOscillator(), mg = ac.createGain(), g = ac.createGain();
+  c.frequency.value = f; m.frequency.value = f * ratio;
+  mg.gain.setValueAtTime(depth, t); mg.gain.exponentialRampToValueAtTime(1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  m.connect(mg).connect(c.frequency); c.connect(g).connect(hitG);
+  c.start(t); m.start(t); c.stop(t + dur + .02); m.stop(t + dur + .02);
+}
 function playHit(id){
-  const t = ac.currentTime;
+  const t = ac.currentTime, R = .5 + (set.hitRing ?? 40) / 100 * 1.5; // 울림: 소리 길이 배수
   switch (id) {
-    case 'wood': hitTone(t, 1100, .07, .5, 'sine', 900); noise(hitG, t, .012, 3000, 'bandpass', .25); break;
-    case 'clap': for (const d of [0, .008, .017]) noise(hitG, t + d, .05, 1300, 'bandpass', .45); break;
-    case 'drum': hitTone(t, 170, .16, .7, 'sine', 55); noise(hitG, t, .02, 900, 'lowpass', .2); break;
-    case 'bell': hitTone(t, 1568, .3, .22, 'sine'); hitTone(t, 2352, .18, .08, 'sine'); break;
-    case 'pluck': hitTone(t, 660, .14, .3, 'triangle', 640); noise(hitG, t, .01, 4000, 'highpass', .12); break;
-    case 'soft': hitTone(t, 520, .12, .32, 'sine', 420); break;
-    case 'click': noise(hitG, t, .015, 6000, 'highpass', .45); break;
-    default: noise(hitG, t, .035, 2500, 'bandpass', .5);
+    case 'fmmetal': hitFM(t, 620, 1.41, 900, .22 * R, .35); break;
+    case 'acid': hitVoice(t, {f: 196, dur: .16 * R, vol: .35, ff: 2600, ff2: 220, Q: 14}); break;
+    case 'wobble': hitVoice(t, {f: 65, dur: .28 * R, vol: .5, ff: 500, Q: 6, lfo: [9, 380]}); hitTone(t, 65, .2 * R, .3, 'sine'); break;
+    case 'glitch': [1800, 3200, 1200, 2600].forEach((f, i) => hitTone(t + i * .018, f, .016, .22, 'square')); break;
+    case 'ekick': hitTone(t, 160, .26 * R, .9, 'sine', 42); noise(hitG, t, .008, 5000, 'highpass', .25); break;
+    case 'esnare': noise(hitG, t, .13 * R, 1800, 'highpass', .55); hitTone(t, 220, .07, .35, 'triangle', 160); break;
+    case 'robot': hitVoice(t, {f: 180, dur: .2 * R, vol: .4, type: 'square', ft: 'bandpass', ff: 450, ff2: 2200, Q: 8}); break;
+    case 'crystal': hitTone(t, 2093, .4 * R, .2, 'sine'); hitTone(t, 3136, .28 * R, .09, 'sine'); hitTone(t, 4186, .18 * R, .05, 'sine'); break;
+    case 'laser': hitTone(t, 2200, .15 * R, .22, 'square', 180); break;
+    case 'kickclap': hitTone(t, 150, .16 * R, .7, 'sine', 50); for (const d of [0, .008, .017]) noise(hitG, t + .02 + d, .06 * R, 1300, 'bandpass', .4); break;
+    case 'glass': for (let i = 0; i < 4; i++) hitTone(t + i * .012, 3000 + Math.random() * 3500, .09 * R, .1, 'sine'); noise(hitG, t, .05 * R, 7000, 'highpass', .2); break;
+    case 'spark': for (let i = 0; i < 4; i++) noise(hitG, t + i * .014 + Math.random() * .006, .012, 3500 + Math.random() * 3000, 'highpass', .45); break;
+    case 'coin': hitTone(t, 988, .06, .2, 'square'); hitTone(t + .055, 1319, .16 * R, .2, 'square'); break;
+    case 'firework': noise(hitG, t, .09 * R, 900, 'lowpass', .6); for (let i = 0; i < 5; i++) noise(hitG, t + .06 + i * .025 + Math.random() * .02, .02, 5000, 'highpass', .25); break;
+    case 'chord': for (const f of [523, 659, 784]) hitVoice(t, {f, dur: .24 * R, vol: .12, ff: 3200, ff2: 900}); break;
+    default: hitVoice(t, {f: 880, f2: 860, dur: .13 * R, vol: .35, ff: 4200, ff2: 320, Q: 3}); // 신스 플럭
   }
 }
 function hitSound(){
   if (!ac || !set.hitsnd) return;
-  playHit(set.hitsound || 'tap');
+  playHit(set.hitsound || 'synpluck');
 }
 
 /* ---------- 화면 ---------- */
@@ -2603,15 +2654,29 @@ document.querySelectorAll('.volm').forEach(el => el.addEventListener('input', e 
 document.querySelectorAll('.volh').forEach(el => el.addEventListener('input', e => { set.volHit = +e.target.value; applyVol(); save(); if (e.target.closest('#menu')) { initAudio(); hitSound(); } }));
 document.querySelectorAll('.volios').forEach(el => el.hidden = !isIOS);
 // 타격음 종류 고르기 (누르면 바로 들려요)
-function renderHsel(){ $('hsel').innerHTML = HITSNDS.map(h => `<button data-hs="${h.id}" aria-pressed="${(set.hitsound || 'tap') === h.id}">${h.name}</button>`).join(''); }
+function renderHsel(){
+  const cur = set.hitsound || 'synpluck', btn = h => `<button data-hs="${h.id}" aria-pressed="${cur === h.id}"><i aria-hidden="true">${h.ic}</i>${h.name}<small>${h.d}</small></button>`;
+  $('hsel1').innerHTML = HITSNDS.filter(h => h.g === 1).map(btn).join('');
+  $('hsel2').innerHTML = HITSNDS.filter(h => h.g === 2).map(btn).join('');
+  const c = HITSNDS.find(h => h.id === cur); $('hscur').textContent = c ? c.name : '';
+  $('hsring').value = set.hitRing ?? 40;
+}
 renderHsel();
+const hsWake = () => { initAudio(); if (ac.state !== 'running') ac.resume().catch(() => {}); };
+// 버튼을 누르면 목록이 펼쳐지고, 다시 누르면 접힘 (타격음·체력바)
+const fold = (btn, pan) => $(btn).addEventListener('click', () => { const p = $(pan); p.hidden = !p.hidden; $(btn).setAttribute('aria-expanded', !p.hidden); });
+fold('hsbtn', 'hspanel'); fold('hpbtn', 'hppanel');
+for (const id of ['hsel1', 'hsel2']) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.hitsound = b.dataset.hs; save(); renderHsel(); hsWake(); playHit(set.hitsound); });
+$('hsroll').addEventListener('click', () => { hsWake(); for (let i = 0; i < 6; i++) setTimeout(() => playHit(set.hitsound || 'synpluck'), i * 130); });
+$('hsring').addEventListener('input', e => { set.hitRing = +e.target.value; save(); });
+$('hsring').addEventListener('change', () => { hsWake(); playHit(set.hitsound || 'synpluck'); });
 function renderHpsel(){
   $('hpsel').innerHTML = HPBARS.map(h => `<button data-hp="${h.id}" aria-pressed="${(set.hpbar || 'basic') === h.id}"><canvas width="44" height="128"></canvas>${h.name}</button>`).join('');
+  { const c = HPBARS.find(h => h.id === (set.hpbar || 'basic')); $('hpcur').textContent = c ? c.name : ''; }
   for (const b of $('hpsel').children) { const c = b.querySelector('canvas'), q = c.getContext('2d'); q.scale(2, 2); drawHpBar(q, 5, 6, 12, 54, .7, b.dataset.hp, 0, false, false); }
 }
 renderHpsel();
 $('hpsel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.hpbar = b.dataset.hp; save(); renderHpsel(); });
-$('hsel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.hitsound = b.dataset.hs; save(); renderHsel(); initAudio(); if (ac.state !== 'running') ac.resume().catch(() => {}); playHit(set.hitsound); });
 applyVol();
 $('ytload').addEventListener('click', () => loadYouTube($('yturl').value, true));
 // 링크를 붙여 넣으면 불러오기 버튼 없이 바로 불러오고 자동 생성까지 시작합니다
@@ -2621,7 +2686,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 21:11';
+const BUILD = 'v2026-12-31 21:18';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('modetabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.mode = b.dataset.mode; renderMenu(); });

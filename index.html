@@ -31,6 +31,7 @@ h2{font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--dim);margin:20px 0 8p
 .grid.one{grid-template-columns:minmax(0,1fr);max-width:680px;margin:0 auto}
 .setbox{max-width:560px}
 .bdyt{margin:-2px 0 10px;text-align:left}.bdyt a{display:block;margin-bottom:6px;color:var(--lime);font-weight:700;word-break:break-all}
+.hsrow{margin:4px 0 10px}.hsrow>span{display:block;margin-bottom:6px;font-weight:700}.hsrow small{color:var(--dim);font-weight:500}.hsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.hsel button{padding:10px 4px;font-size:13px}@media(max-width:420px){.hsel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .modetabs{margin:10px 0 12px}#start:disabled{opacity:.55;font-size:16px}.modetabs button{font-size:17px;font-weight:800;padding:14px 8px}
 .setbtn{background:var(--panel);border:2px solid var(--line);color:var(--ink);display:flex;justify-content:space-between;align-items:center;width:100%;margin:6px 0 4px;padding:14px 16px;border-radius:14px;font-weight:800;text-align:left}.setbtn small{font-weight:600;color:var(--dim)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -244,6 +245,7 @@ window.addEventListener('error', function (e) {
    <ul><li>메뉴 위 <b>⚙️ 게임 설정</b> 버튼: 키 모드(4·5·6키), 꾸미기, 소리, 노트 속도, 싱크를 여기서 바꿔요. 버튼에 지금 키 모드가 보여요</li>
    <li><b>노트 속도</b>: 내려오는 빠르기 (모든 칸 같은 속도)</li>
    <li><b>싱크 조절</b>: 소리와 노트가 어긋날 때</li>
+   <li><b>타격음 종류</b>: 탁, 나무 블록, 박수, 북, 맑은 종, 줄 튕김, 부드러운 퐁, 딸깍 중에 골라요 (누르면 미리 들려요)</li>
    <li><b>키음</b>(치면 멜로디 연주), <b>빈 칸 타격음</b>, <b>가벼운 그래픽 모드</b>, <b>FPS 표시</b> 켜기/끄기</li></ul></details>
   <details><summary>친구에게 보내기·업데이트</summary>
    <ul><li>메뉴의 <b>🔗 친구에게 링크 보내기</b>로 게임 주소를 보낼 수 있어요</li>
@@ -307,6 +309,7 @@ window.addEventListener('error', function (e) {
     <h2>설정</h2>
 <label class="row"><span>음악 소리</span><input class="volm" type="range" min="0" max="100" step="5" value="80" aria-label="음악 소리"><span class="volmv">80</span></label>
     <label class="row"><span>타격음</span><input class="volh" type="range" min="0" max="100" step="5" value="80" aria-label="타격음"><span class="volhv">80</span></label>
+    <div class="hsrow"><span>타격음 종류 <small>(누르면 들려요)</small></span><div class="seg hsel" id="hsel"></div></div>
     <p class="hint volios" hidden>아이폰·아이패드는 유튜브 영상 소리를 게임에서 조절할 수 없어요. 기기 옆 볼륨 버튼을 써 주세요.</p>
     <label class="row"><span>노트 속도</span><input id="speed" type="range" min="1" max="10" step="0.5" value="3"><span id="speedv">3.0</span></label>
     <label class="row"><span>싱크 조절</span><input id="offset" type="range" min="-150" max="150" step="5" value="0"><span id="offsetv">0ms</span></label>
@@ -1149,9 +1152,33 @@ function applyVol(){
   document.querySelectorAll('.volmv').forEach(el => { el.textContent = volM(); });
   document.querySelectorAll('.volhv').forEach(el => { el.textContent = volH(); });
 }
+// 타격음 종류 (짧고 가볍게: 소리 부품 1~3개, 0.03~0.3초)
+const HITSNDS = [
+  {id: 'tap', name: '탁 (기본)'}, {id: 'wood', name: '나무 블록'}, {id: 'clap', name: '박수'}, {id: 'drum', name: '북'},
+  {id: 'bell', name: '맑은 종'}, {id: 'pluck', name: '줄 튕김'}, {id: 'soft', name: '부드러운 퐁'}, {id: 'click', name: '딸깍'}
+];
+function hitTone(t, f, dur, vol, type, f2){
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * .8);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(hitG); o.start(t); o.stop(t + dur + .02);
+}
+function playHit(id){
+  const t = ac.currentTime;
+  switch (id) {
+    case 'wood': hitTone(t, 1100, .07, .5, 'sine', 900); noise(hitG, t, .012, 3000, 'bandpass', .25); break;
+    case 'clap': for (const d of [0, .008, .017]) noise(hitG, t + d, .05, 1300, 'bandpass', .45); break;
+    case 'drum': hitTone(t, 170, .16, .7, 'sine', 55); noise(hitG, t, .02, 900, 'lowpass', .2); break;
+    case 'bell': hitTone(t, 1568, .3, .22, 'sine'); hitTone(t, 2352, .18, .08, 'sine'); break;
+    case 'pluck': hitTone(t, 660, .14, .3, 'triangle', 640); noise(hitG, t, .01, 4000, 'highpass', .12); break;
+    case 'soft': hitTone(t, 520, .12, .32, 'sine', 420); break;
+    case 'click': noise(hitG, t, .015, 6000, 'highpass', .45); break;
+    default: noise(hitG, t, .035, 2500, 'bandpass', .5);
+  }
+}
 function hitSound(){
   if (!ac || !set.hitsnd) return;
-  noise(hitG, ac.currentTime, .035, 2500, 'bandpass', .5);
+  playHit(set.hitsound || 'tap');
 }
 
 /* ---------- 화면 ---------- */
@@ -2435,6 +2462,10 @@ $('start').addEventListener('click', startGame);
 document.querySelectorAll('.volm').forEach(el => el.addEventListener('input', e => { set.volMusic = +e.target.value; applyVol(); save(); }));
 document.querySelectorAll('.volh').forEach(el => el.addEventListener('input', e => { set.volHit = +e.target.value; applyVol(); save(); if (e.target.closest('#menu')) { initAudio(); hitSound(); } }));
 document.querySelectorAll('.volios').forEach(el => el.hidden = !isIOS);
+// 타격음 종류 고르기 (누르면 바로 들려요)
+function renderHsel(){ $('hsel').innerHTML = HITSNDS.map(h => `<button data-hs="${h.id}" aria-pressed="${(set.hitsound || 'tap') === h.id}">${h.name}</button>`).join(''); }
+renderHsel();
+$('hsel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.hitsound = b.dataset.hs; save(); renderHsel(); initAudio(); if (ac.state !== 'running') ac.resume().catch(() => {}); playHit(set.hitsound); });
 applyVol();
 $('ytload').addEventListener('click', () => loadYouTube($('yturl').value, true));
 // 링크를 붙여 넣으면 불러오기 버튼 없이 바로 불러오고 자동 생성까지 시작합니다
@@ -2444,7 +2475,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 22:20';
+const BUILD = 'v2026-12-31 22:30';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('modetabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.mode = b.dataset.mode; renderMenu(); });

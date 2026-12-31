@@ -1,7 +1,7 @@
 // 비트 레인 서비스 워커
 // 게임 파일은 항상 인터넷에서 새 버전을 먼저 받아오고(바로 업데이트 반영),
 // 인터넷이 없을 때만 저장해 둔 버전으로 실행합니다.
-const CACHE = 'bitlane-v3';
+const CACHE = 'bitlane-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

@@ -28,6 +28,10 @@ h1 b{color:var(--coral);font-weight:400}
 .sub{color:var(--dim);margin:6px 0 22px}
 h2{font:700 15px/1.3 "Noto Sans KR",sans-serif;color:var(--dim);margin:20px 0 8px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px}
+.grid.one{grid-template-columns:minmax(0,1fr);max-width:680px;margin:0 auto}
+.setbox{max-width:560px}
+.modetabs{margin:10px 0 12px}#start:disabled{opacity:.55;font-size:16px}.modetabs button{font-size:17px;font-weight:800;padding:14px 8px}
+.setbtn{background:var(--panel);border:2px solid var(--line);color:var(--ink);display:flex;justify-content:space-between;align-items:center;width:100%;margin:6px 0 4px;padding:14px 16px;border-radius:14px;font-weight:800;text-align:left}.setbtn small{font-weight:600;color:var(--dim)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 button{font:inherit;color:inherit;cursor:pointer;border:0}
@@ -161,36 +165,17 @@ window.addEventListener('error', function (e) {
  <div class="box">
   <div class="top"><h1>비트 <b>레인</b> <span class="ver verbadge"></span></h1><button class="helpbtn" id="helpbtn">게임 설명</button></div>
   <p class="sub">떨어지는 노트를 판정선에서 맞추세요. 롱노트는 끝까지 누르고 있어야 합니다.</p>
-  <div class="grid">
+  <div class="grid one">
    <div>
-    <h2>키 모드</h2>
-    <div class="seg" id="kmode">
-     <button data-k="4">4키</button><button data-k="5">5키</button><button data-k="6">6키</button>
-    </div>
-    <div class="keys" id="keyguide"></div>
-    <h2>꾸미기</h2>
-    <div class="lookrow"><button id="lookbtn" class="lookbtn">🎨 테마 · 노트 모양 바꾸기<small id="lookcur"></small></button></div>
-    <div class="lookrow" style="margin-top:8px"><button id="fxbtn" class="lookbtn">💥 타격 이펙트 바꾸기<small id="fxcur"></small></button></div>
-    <label class="chk"><input id="impact" type="checkbox" checked> 타격감: 칠 때 버튼이 통통 튀고 빛나요 (진동 포함)</label>
-    <h2>설정</h2>
-<label class="row"><span>음악 소리</span><input class="volm" type="range" min="0" max="100" step="5" value="80" aria-label="음악 소리"><span class="volmv">80</span></label>
-    <label class="row"><span>타격음</span><input class="volh" type="range" min="0" max="100" step="5" value="80" aria-label="타격음"><span class="volhv">80</span></label>
-    <p class="hint volios" hidden>아이폰·아이패드는 유튜브 영상 소리를 게임에서 조절할 수 없어요. 기기 옆 볼륨 버튼을 써 주세요.</p>
-    <label class="row"><span>노트 속도</span><input id="speed" type="range" min="1" max="10" step="0.5" value="3"><span id="speedv">3.0</span></label>
-    <label class="row"><span>싱크 조절</span><input id="offset" type="range" min="-150" max="150" step="5" value="0"><span id="offsetv">0ms</span></label>
-    <label class="chk"><input id="keysnd" type="checkbox" checked> 키음: 노트를 치면 멜로디가 연주돼요</label>
-    <label class="chk"><input id="lite" type="checkbox"> 가벼운 그래픽 모드 (렉이 있으면 켜 보세요)</label>
-    <label class="chk"><input id="fps" type="checkbox"> 화면 속도(FPS) 표시</label>
-    <label class="chk"><input id="hitsnd" type="checkbox" checked> 빈 칸을 누를 때 타격음</label>
-    <p class="hint">노트가 소리보다 늦게 맞는 느낌이면 싱크를 + 쪽으로, 일찍 맞는 느낌이면 − 쪽으로 옮기세요.</p>
-   </div>
-   <div>
-    <h2>곡 선택</h2>
+    <button class="setbtn" id="setbtn">⚙️ 게임 설정<small id="setcur"></small></button>
+    <div class="seg modetabs" id="modetabs"><button data-mode="orig">🎵 오리지널 곡</button><button data-mode="yt">📺 유튜브 노래</button></div>
+    <div id="ytsecwrap"></div>
     <div class="songs" id="songs"></div>
+    <div id="origonly">
     <button class="full" id="loadbtn">내 음악 불러오기 (mp3·m4a)</button>
     <input type="file" id="loadfile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" hidden>
     <p class="hint" id="loadmsg">내 기기에 있는 음악 파일로 노트를 자동으로 만들어요. 불러온 음악은 이 기기에서만 쓰이고 다른 사람에게 공유되지 않아요.</p>
-    <button class="full" id="yttoggle" aria-expanded="false">📺 유튜브로 하기 열기</button>
+    </div>
     <div id="ytsec" hidden>
     <div class="ytrow"><input id="yturl" type="url" inputmode="url" placeholder="유튜브 링크를 붙여 넣으면 바로 시작돼요" autocomplete="off"><button id="ytload">불러오기</button></div>
     <p class="hint" id="ytmsg">링크를 붙여 넣으면 바로 노트가 자동으로 만들어져요. 처음엔 마이크 허용을 눌러 주세요.</p>
@@ -212,7 +197,7 @@ window.addEventListener('error', function (e) {
   <h1>게임 설명</h1>
   <p class="tip">게임 버전 <b class="verbadge"></b> · 이 숫자가 바뀌면 새 버전이에요</p>
   <div class="quick"><b>빠른 시작</b>
-   <ol><li>키 모드와 곡, 난이도를 고르고 <b>시작</b> → 3·2·1 카운트 후 시작</li><li>노트가 노란 판정선에 닿을 때 그 칸을 누르기</li><li>긴 노트는 끝까지 누르고 있기</li></ol></div>
+   <ol><li><b>🎵 오리지널 곡</b> / <b>📺 유튜브 노래</b> 중 고르고, 곡·난이도를 고른 뒤 <b>시작</b> (키 모드는 <b>⚙️ 게임 설정</b>) → 3·2·1 카운트 후 시작</li><li>노트가 노란 판정선에 닿을 때 그 칸을 누르기</li><li>긴 노트는 끝까지 누르고 있기</li></ol></div>
   <p class="tip">궁금한 제목을 누르면 설명이 열려요.</p>
   <details><summary>터치·키보드 조작</summary>
    <ul><li>패드·폰: 판정선 아래 칸을 손가락으로 누르기. 왼쪽 위 버튼으로 일시정지</li>
@@ -226,7 +211,7 @@ window.addEventListener('error', function (e) {
    <li>닉네임마다 최고 점수 하나만 남아요. 난이도와 노트 속도도 같이 기록돼요. 실패한 판은 못 올려요</li>
    <li>유튜브 곡은 기기마다 노트가 조금 다를 수 있어요</li></ul></details>
   <details><summary>🔊 소리 조절</summary>
-   <ul><li>메뉴와 일시정지 화면에서 <b>음악 소리</b>와 <b>타격음</b>을 따로 조절해요 (기억됨)</li>
+   <ul><li><b>⚙️ 게임 설정</b>과 일시정지 화면에서 <b>음악 소리</b>와 <b>타격음</b>을 따로 조절해요 (기억됨)</li>
    <li>음악 소리는 곡, 키음, 내 음악, 유튜브 영상 소리에 모두 적용돼요</li>
    <li>아이폰·아이패드는 유튜브 소리를 기기 볼륨 버튼으로 조절해요</li></ul></details>
   <details><summary>점수·HP·피버</summary>
@@ -238,7 +223,7 @@ window.addEventListener('error', function (e) {
    <li>불러온 음악은 이 기기에서만 쓰이고 다른 사람에게 공유되지 않아요. 저장도 안 돼서 새로고침하면 다시 골라야 해요</li>
    <li>친구에게 보내는 링크에는 게임만 들어 있어요. 친구는 자기 기기의 음악을 직접 불러와야 해요</li></ul></details>
   <details><summary>유튜브 곡 자동 생성</summary>
-   <ul><li><b>📺 유튜브로 하기 열기</b> → 링크를 붙여 넣기만 하면 바로 자동 생성이 시작돼요 (불러오기 버튼은 다시 시작할 때만)</li>
+   <ul><li>메뉴의 <b>📺 유튜브 노래</b> 버튼 → 링크를 붙여 넣기만 하면 바로 자동 생성이 시작돼요 (불러오기 버튼은 다시 시작할 때만)</li>
    <li>불러오자마자 노트가 생겨요. <b>쉬움·보통·어려움</b>을 고르고 아래 <b>시작</b>을 누르세요 (처음엔 박자를 추측한 노트)</li>
    <li>마이크를 허용하면 메뉴 화면 그대로 뒤에서 영상 소리를 16초 듣고 박자를 자동으로 맞춰요. 키를 누를 필요 없어요. 스피커 소리를 크게, 이어폰은 빼기</li>
    <li>기본은 <b>⏱ 1절만</b>(약 1분 30초, 마디 끝에서 소리가 줄며 끝나요). 곡 아래 버튼으로 <b>전체 곡</b>과 바꿀 수 있고, <b>끝 앞당기기/늦추기</b>로 곡마다 끝나는 곳을 한 마디씩 옮길 수 있어요(기억됨). 순위표는 따로예요</li>
@@ -250,11 +235,12 @@ window.addEventListener('error', function (e) {
    <ul><li>게임 중엔 영상이 따로 자리를 잡아 노트를 가리지 않아요. 가로 화면(PC)은 영상이 화면 전체에 깔리고 노트 칸은 가운데(양옆으로 영상), 세로 화면은 맨 위에 넓게 나오고 그 아래부터 게임이에요</li>
    <li>오리지널 곡이나 내 음악을 할 땐 영상이 아예 안 보여요</li></ul></details>
   <details><summary>꾸미기 (테마·노트 모양·타격감)</summary>
-   <ul><li>메뉴의 <b>🎨 테마 · 노트 모양 바꾸기</b>에서 화면 색과 노트 그림을 골라요. 위 미리보기로 바로 확인</li>
+   <ul><li><b>⚙️ 게임 설정</b> → <b>🎨 테마 · 노트 모양 바꾸기</b>에서 화면 색과 노트 그림을 골라요. 위 미리보기로 바로 확인</li>
    <li><b>💥 타격 이펙트 바꾸기</b>에서 칠 때 나오는 효과를 골라요: 물결 링, 불꽃, 별, 꽃잎, 번개, 픽셀, 빛만, 끄기</li>
    <li><b>타격감</b>을 켜면 칠 때 버튼이 통통 튀고 빛나요. 안드로이드는 살짝 진동도 와요</li></ul></details>
-  <details><summary>설정</summary>
-   <ul><li><b>노트 속도</b>: 내려오는 빠르기 (모든 칸 같은 속도)</li>
+  <details><summary>⚙️ 게임 설정</summary>
+   <ul><li>메뉴 위 <b>⚙️ 게임 설정</b> 버튼: 키 모드(4·5·6키), 꾸미기, 소리, 노트 속도, 싱크를 여기서 바꿔요. 버튼에 지금 키 모드가 보여요</li>
+   <li><b>노트 속도</b>: 내려오는 빠르기 (모든 칸 같은 속도)</li>
    <li><b>싱크 조절</b>: 소리와 노트가 어긋날 때</li>
    <li><b>키음</b>·<b>타격음</b> 켜기/끄기</li></ul></details>
   <details><summary>친구에게 보내기·업데이트</summary>
@@ -302,6 +288,34 @@ window.addEventListener('error', function (e) {
  </div>
 </section>
 
+<section id="settings" class="screen hidden">
+ <div class="box setbox">
+  <div class="top"><h1>⚙️ 게임 설정</h1><button class="helpbtn" id="setclose">닫기</button></div>
+  <div>
+    <h2>키 모드</h2>
+    <div class="seg" id="kmode">
+     <button data-k="4">4키</button><button data-k="5">5키</button><button data-k="6">6키</button>
+    </div>
+    <div class="keys" id="keyguide"></div>
+    <h2>꾸미기</h2>
+    <div class="lookrow"><button id="lookbtn" class="lookbtn">🎨 테마 · 노트 모양 바꾸기<small id="lookcur"></small></button></div>
+    <div class="lookrow" style="margin-top:8px"><button id="fxbtn" class="lookbtn">💥 타격 이펙트 바꾸기<small id="fxcur"></small></button></div>
+    <label class="chk"><input id="impact" type="checkbox" checked> 타격감: 칠 때 버튼이 통통 튀고 빛나요 (진동 포함)</label>
+    <h2>설정</h2>
+<label class="row"><span>음악 소리</span><input class="volm" type="range" min="0" max="100" step="5" value="80" aria-label="음악 소리"><span class="volmv">80</span></label>
+    <label class="row"><span>타격음</span><input class="volh" type="range" min="0" max="100" step="5" value="80" aria-label="타격음"><span class="volhv">80</span></label>
+    <p class="hint volios" hidden>아이폰·아이패드는 유튜브 영상 소리를 게임에서 조절할 수 없어요. 기기 옆 볼륨 버튼을 써 주세요.</p>
+    <label class="row"><span>노트 속도</span><input id="speed" type="range" min="1" max="10" step="0.5" value="3"><span id="speedv">3.0</span></label>
+    <label class="row"><span>싱크 조절</span><input id="offset" type="range" min="-150" max="150" step="5" value="0"><span id="offsetv">0ms</span></label>
+    <label class="chk"><input id="keysnd" type="checkbox" checked> 키음: 노트를 치면 멜로디가 연주돼요</label>
+    <label class="chk"><input id="lite" type="checkbox"> 가벼운 그래픽 모드 (렉이 있으면 켜 보세요)</label>
+    <label class="chk"><input id="fps" type="checkbox"> 화면 속도(FPS) 표시</label>
+    <label class="chk"><input id="hitsnd" type="checkbox" checked> 빈 칸을 누를 때 타격음</label>
+    <p class="hint">노트가 소리보다 늦게 맞는 느낌이면 싱크를 + 쪽으로, 일찍 맞는 느낌이면 − 쪽으로 옮기세요.</p>
+   </div>
+ <button class="go" id="setdone">확인</button>
+ </div>
+</section>
 <section id="board" class="screen hidden">
  <div class="card">
   <h2 id="bdtitle">🏆 랭킹</h2>
@@ -1276,7 +1290,7 @@ async function loadYouTube(url, force){
         S.built = {ev: [], leads: [], barType: [], barKt: [], beat: .5, e8: .25, bar: 2, pitches: [], nP: 11, len: dur};
         const old = SONGS.findIndex(x => x.yt);
         if (old >= 0) SONGS.splice(old, 1);
-        SONGS.push(S); set.song = SONGS.length - 1;
+        SONGS.push(S); set.song = SONGS.length - 1; set.mode = 'yt';
         renderMenu();
         if (getYtAutoInfo(S)) { msg.textContent = '불러왔어요. 전에 만든 자동 채보가 있어요. 쉬움·보통·어려움을 고르고 아래 시작을 누르세요.'; return; }
         // 1) 바로 노트를 만들어 둡니다 (박자 추측). 마이크를 기다리지 않고 곧장 플레이할 수 있어요.
@@ -1523,7 +1537,7 @@ function stopRec(){
   if (rec.notes.length) {
     try { localStorage.setItem('bitlane:yt:' + S.vid, JSON.stringify({K: rec.K, n: rec.notes.map(x => [+x.t.toFixed(3), x.lane, x.end ? +x.end.toFixed(3) : 0])})); } catch(e) {}
     S.charts = {};
-    $('ytmsg').textContent = `채보를 저장했어요: ${rec.notes.length}개 노트. 곡 목록에서 플레이를 누르세요.`;
+    $('ytmsg').textContent = `채보를 저장했어요: ${rec.notes.length}개 노트. 세부 조정의 내 채보를 고르고 시작을 누르세요.`;
   } else $('ytmsg').textContent = '친 노트가 없어서 저장하지 않았어요.';
   rec = null;
   renderMenu();
@@ -1844,6 +1858,10 @@ $('bdsong').addEventListener('change', e => { bd.song = e.target.value; drawBoar
 $('bdk').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bd.K = +b.dataset.k; drawBoard(); } });
 $('bdd').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bd.d = +b.dataset.d; drawBoard(); } });
 $('allrank').addEventListener('click', () => openBoard(set.song));
+// 게임 설정 화면 (키 모드·꾸미기·소리·속도 등)
+$('setbtn').addEventListener('click', () => { show('settings'); $('settings').scrollTop = 0; });
+const closeSet = () => { show('menu'); renderMenu(); };
+$('setclose').addEventListener('click', closeSet); $('setdone').addEventListener('click', closeSet);
 $('bdclose').addEventListener('click', () => { show('menu'); renderMenu(); });
 
 function pauseGame(){ if (state !== 'play') return; state = 'pause'; if (G.yt) { G.ytPauseAt = performance.now() / 1000; ytPlayer.pauseVideo(); } else ac.suspend(); show('pause'); }
@@ -1852,16 +1870,20 @@ function toMenu(){ if (G && G.yt) { try { if (ytPlayer.setVolume) ytPlayer.setVo
 let helpFrom = 'menu';
 function openHelp(){ helpFrom = state === 'pause' ? 'pause' : 'menu'; document.querySelectorAll('.help details').forEach(d => d.open = false); show('help'); $('help').scrollTop = 0; $('helpclose').focus({preventScroll: true}); }
 function closeHelp(){ show(helpFrom); }
-function show(id){ for (const s of ['menu','pause','result','help','look','board']) $(s).classList.toggle('hidden', s !== id); $('ytwrap').classList.toggle('mini', id !== null); ytVis(); if (id === null) ytPlace(); }
+function show(id){ for (const s of ['menu','pause','result','help','look','board','settings']) $(s).classList.toggle('hidden', s !== id); $('ytwrap').classList.toggle('mini', id !== null); ytVis(); if (id === null) ytPlace(); }
 // 유튜브 창은 유튜브 곡을 골랐을 때만 보입니다 (오리지널 곡·내 음악일 때는 숨김, 영상도 멈춤)
 function ytVis(){
   const S = SONGS[set.song], on = !!(ytPlayer && S && S.yt);
   $('ytwrap').hidden = !on;
   if (!on && ytPlayer && ytPlayer.pauseVideo) { try { if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo(); } catch(e) {} }
 }
-function ytSecShow(open){
-  set.ytOpen = open; $('ytsec').hidden = !open;
-  $('yttoggle').setAttribute('aria-expanded', open); $('yttoggle').textContent = open ? '📺 유튜브로 하기 닫기' : '📺 유튜브로 하기 열기';
+// 곡 모드: 오리지널 곡(내 음악 포함) / 유튜브 노래. 고른 모드의 곡과 버튼만 보여요
+const inMode = S => (set.mode === 'yt') === !!S.yt;
+function ytSecShow(){
+  const yt = set.mode === 'yt';
+  $('ytsec').hidden = !yt; $('origonly').hidden = yt;
+  if (yt) $('ytsecwrap').appendChild($('ytsec'));
+  for (const b of $('modetabs').children) b.setAttribute('aria-pressed', b.dataset.mode === (yt ? 'yt' : 'orig'));
 }
 /* 유튜브 화면: 끌어서 옮기기, 왼쪽/오른쪽 위, 크기, 고정 (위치는 기억) */
 function ytPlace(preset){
@@ -2217,6 +2239,11 @@ requestAnimationFrame(draw);
 addEventListener('keydown', e => {
   if (lookOpen) { if (e.code === 'Escape') { e.preventDefault(); closeLook(); } return; }
   if (!$('help').classList.contains('hidden')) { if (e.code === 'Escape' || (e.code === 'Enter' && e.target.tagName !== 'SUMMARY')) { e.preventDefault(); closeHelp(); } return; }
+  if (!$('settings').classList.contains('hidden')) {
+    if (e.code === 'Escape') { e.preventDefault(); closeSet(); return; }
+    if (/^Digit[456]$/.test(e.code) && e.target.tagName !== 'INPUT') { set.K = +e.code.slice(5); renderMenu(); }
+    return;
+  }
   if (!$('board').classList.contains('hidden')) { if (e.code === 'Escape') { e.preventDefault(); $('bdclose').click(); } return; }
   if (state === 'rec') {
     if (e.code === 'Escape') { e.preventDefault(); stopRec(); return; }
@@ -2240,8 +2267,11 @@ addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' && e.target.type === 'range' && /Arrow/.test(e.code)) return;
     if (e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') { if (e.code === 'Enter' && e.target.id === 'yturl') { e.preventDefault(); loadYouTube(e.target.value); } return; }
     if (/^Digit[456]$/.test(e.code)) { set.K = +e.code.slice(5); renderMenu(); }
-    else if (e.code === 'ArrowUp') { set.song = (set.song + SONGS.length - 1) % SONGS.length; renderMenu(); e.preventDefault(); }
-    else if (e.code === 'ArrowDown') { set.song = (set.song + 1) % SONGS.length; renderMenu(); e.preventDefault(); }
+    else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
+      const st = e.code === 'ArrowUp' ? SONGS.length - 1 : 1;
+      for (let n = 1, k = set.song; n <= SONGS.length; n++) { k = (k + st) % SONGS.length; if (inMode(SONGS[k])) { set.song = k; break; } }
+      renderMenu(); e.preventDefault();
+    }
     else if (e.code === 'ArrowLeft') { setDiff(Math.max(0, set.diff - 1)); renderMenu(); e.preventDefault(); }
     else if (e.code === 'ArrowRight') { setDiff(Math.min(2, set.diff + 1)); renderMenu(); e.preventDefault(); }
     else if (e.code === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); startGame(); }
@@ -2315,11 +2345,19 @@ const fmtLen = sec => { const t = Math.round(sec); return `${Math.floor(t / 60)}
 const songDiff = i => set.diffs[SONGS[i].id] ?? 1;
 function setDiff(d, i = set.song){ set.diffs[SONGS[i].id] = d; if (i === set.song) set.diff = d; }
 function renderMenu(){
+  if (set.mode !== 'yt') set.mode = 'orig';
+  // 지금 모드에 없는 곡이 골라져 있으면 그 모드의 첫 곡으로
+  if (!SONGS[set.song] || !inMode(SONGS[set.song])) { const k = SONGS.findIndex(inMode); if (k >= 0) set.song = k; }
+  ytSecShow();
+  const noSong = !SONGS[set.song] || !inMode(SONGS[set.song]);
+  $('start').disabled = noSong; $('start').textContent = noSong ? '위에 유튜브 링크를 붙여 넣어 주세요' : '시작';
   set.diff = songDiff(set.song);
   for (const b of $('kmode').children) b.setAttribute('aria-pressed', +b.dataset.k === set.K);
   const keys = KEYMAPS[set.K];
   $('keyguide').innerHTML = keys.map((k, i) => { const c = laneColor(i, set.K); return `<kbd class="${c === TH.coral ? 'c' : c === TH.lime ? 'l' : ''}">${KEYNAME(k)}</kbd>`; }).join('');
+  $('setcur').textContent = `${set.K}키 · 속도 ${(+set.speed).toFixed(1)} · 음악 ${volM()}`;
   $('songs').innerHTML = SONGS.map((S, i) => {
+    if (!inMode(S)) return '';
     if (S.yt) {
       const n = getYtChart(S, set.K).length, A = getYtAutoInfo(S);
       return `<div class="song${i === set.song ? ' on' : ''}">
@@ -2386,11 +2424,10 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 21:35';
+const BUILD = 'v2026-12-31 22:00';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
-$('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });
-ytSecShow(!!set.ytOpen);
+$('modetabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set.mode = b.dataset.mode; renderMenu(); });
 // 친구에게 링크 보내기: 공유 창이 있으면 쓰고, 없으면 주소를 복사합니다
 const SHARE_BASE = 'https://leetjdxor49614.github.io/Beatlane/';
 const shareUrl = () => SHARE_BASE;
@@ -2420,7 +2457,7 @@ function renderLook(){
   lookLabel();
 }
 function openLook(){ lookOpen = true; renderLook(); show('look'); $('look').scrollTop = 0; requestAnimationFrame(drawLookPv); }
-function closeLook(){ lookOpen = false; show('menu'); renderMenu(); }
+function closeLook(){ lookOpen = false; show('settings'); renderMenu(); }
 function drawLookPv(ts){
   if (!lookOpen) return;
   requestAnimationFrame(drawLookPv);

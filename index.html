@@ -636,7 +636,7 @@ const chartLv = (S, diff) => S.levels ? S.levels[diff] : S.base + diff * (S.step
 const lvLabel = (S, diff) => Math.round(2 + chartLv(S, diff) * 3);
 function makeChart(S, diff, K){
   if (S.custom) return makeCustomChart(S, diff, K);
-  if (S.yt) { const cut = ytCut(S); return (S.playSrc === 'auto' ? getYtAuto(S, diff, K) : getYtChart(S, K)).filter(n => (n.end || n.t) <= cut - .3); }
+  if (S.yt) { const cut = ytCut(S); return (S.playSrc === 'auto' ? getYtAuto(S, diff, K) : getYtChart(S, K)).filter(n => (n.end || n.t) <= cut - .3 && (S.playSrc !== 'auto' || n.t >= 2.5)); } // 자동 채보는 2.5초부터 (시작하자마자 MISS 나지 않게)
   const M = composeSong(S);
   const lv = chartLv(S, diff);
   const R = rng(S.seed * 31 + K * 7 + Math.round(lv * 10));
@@ -1153,6 +1153,9 @@ function resize(){
 }
 applyTheme();
 addEventListener('resize', resize); resize();
+// 화면을 돌리거나 브라우저 주소창이 접히고 펴질 때도 기기 화면 크기에 맞춰 다시 배치
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (innerWidth !== W || innerHeight !== H) resize(); });
+addEventListener('orientationchange', () => setTimeout(resize, 300));
 
 function laneColor(i, K){
   if (K % 2 && i === (K - 1) / 2) return TH.lime;
@@ -1161,13 +1164,15 @@ function laneColor(i, K){
 }
 // 패드·폰처럼 손가락으로 누르는 기기면 칸을 넓게 씁니다
 let isTouch = matchMedia('(pointer: coarse)').matches;
+const isPhone = () => isTouch && W < H && W < 600;
 function geom(K){
   // 유튜브 곡을 할 때는 영상 자리를 따로 비워 두고 남은 곳에 칸을 놓습니다 (가로: 오른쪽, 세로: 위쪽)
   const d = ytDock();
   const aw = W;
-  const lw = Math.min(isTouch ? 180 : 92, (aw * .94) / K);
+  const lw = Math.min(isTouch ? (isPhone() ? 180 : 130) : 92, (aw * .94) / K); // 패드: 칸이 너무 넓지 않게 130까지
   const fx = (aw - lw * K) / 2;
-  const jy = H * .82;
+  // 폰 세로 화면: 판정선을 아래로 내려 노트가 떨어지는 공간을 넓게 (키 상자 바로 아래까지만 남김)
+  const jy = isPhone() ? H - 80 : isTouch ? H - 96 : H * .82; // 패드도 판정선을 키 상자 위로 내림
   const top = d && d.side === 't' ? d.h : 0;
   // 칸이 영상 아래에서 시작하면, 노트가 보이는 시간이 평소와 같도록 속도를 맞춥니다 (모든 칸 같은 속도)
   const pps = H * (.44 + .12 * set.speed) * (top ? (jy - top) / jy : 1);
@@ -1967,7 +1972,7 @@ function draw(ts){
     g.fillStyle = gr; g.fillRect(x0 + i * lw + 2, jy - H * .45, lw - 4, H * .45);
   }
   // 노트 (유튜브 영상이 위에 있으면 그 아래에서부터 보이게)
-  const nh = Math.max(14, lw * .2);
+  const nh = isPhone() ? Math.max(10, lw * .13) : isTouch ? Math.max(12, lw * .16) : Math.max(14, lw * .2);
   g.save(); if (fTop) { g.beginPath(); g.rect(0, fTop, W, H - fTop); g.clip(); }
   if (G) {
     while (G.drawFrom < G.notes.length) {
@@ -2118,11 +2123,21 @@ function draw(ts){
     const gx = Math.min(x0 + lw * K + 12, W - 16), gy = Math.max(70, fTop + 26), gh = jy - gy, gw = 10;
     const lf = G.life / 100;
     const hurt = pn - G.hurt < 250;
+    if (isPhone()) {
+      // 폰: 칸을 가리지 않게 위쪽 줄(일시정지와 점수 사이)에 가로 막대로
+      const hx = 144, hw = Math.max(40, W - 150 - 132), hy = 61 + hudY, hh = 6;
+      g.fillStyle = hurt ? '#5a2633' : TH.panel; rr(hx, hy, hw, hh, 3); g.fill();
+      g.fillStyle = lf > .5 ? TH.lime : lf > .25 ? '#ffc94a' : TH.coral;
+      if (lf > 0) { rr(hx, hy, hw * lf, hh, 3); g.fill(); }
+      g.font = '700 11px "Noto Sans KR",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillStyle = TH.dim;
+      g.fillText('HP', hx, hy - 3);
+    } else {
     g.fillStyle = hurt ? '#5a2633' : TH.panel; rr(gx, gy, gw, gh, 5); g.fill();
     g.fillStyle = lf > .5 ? TH.lime : lf > .25 ? '#ffc94a' : TH.coral;
     if (lf > 0) { rr(gx, gy + gh * (1 - lf), gw, gh * lf, 5); g.fill(); }
     g.font = '700 12px "Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillStyle = TH.dim;
     g.fillText('HP', gx + gw / 2, gy - 6);
+    }
   }
   // 위쪽 정보
   g.fillStyle = TH.line; g.fillRect(0, 0, W, 5);
@@ -2369,7 +2384,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 20:50';
+const BUILD = 'v2026-12-31 21:10';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });

@@ -117,6 +117,7 @@ button:active{transform:scale(.95)}
 .hint{color:var(--dim);font-size:14px;margin-top:12px}
 .card{max-width:520px;background:var(--panel);border:2px solid var(--line);border-radius:24px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:28px 24px;text-align:center}
 .card h1{font-size:44px}
+.pvol{margin-top:16px;text-align:left}.pvol .row{display:flex;gap:10px;align-items:center;margin:6px 0}.pvol input[type=range]{flex:1}
 .rkbox{margin-top:14px;padding:12px;border-radius:16px;background:rgba(0,0,0,.18);text-align:left}
 .rkrow{display:flex;gap:8px}.rkrow input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:var(--ink);font:inherit}
 .rklist{margin:8px 0 0;padding:0;list-style:none;counter-reset:rk;max-height:280px;overflow-y:auto}
@@ -172,6 +173,9 @@ window.addEventListener('error', function (e) {
     <div class="lookrow" style="margin-top:8px"><button id="fxbtn" class="lookbtn">💥 타격 이펙트 바꾸기<small id="fxcur"></small></button></div>
     <label class="chk"><input id="impact" type="checkbox" checked> 타격감: 칠 때 버튼이 통통 튀고 빛나요 (진동 포함)</label>
     <h2>설정</h2>
+<label class="row"><span>음악 소리</span><input class="volm" type="range" min="0" max="100" step="5" value="80" aria-label="음악 소리"><span class="volmv">80</span></label>
+    <label class="row"><span>타격음</span><input class="volh" type="range" min="0" max="100" step="5" value="80" aria-label="타격음"><span class="volhv">80</span></label>
+    <p class="hint volios" hidden>아이폰·아이패드는 유튜브 영상 소리를 게임에서 조절할 수 없어요. 기기 옆 볼륨 버튼을 써 주세요.</p>
     <label class="row"><span>노트 속도</span><input id="speed" type="range" min="1" max="10" step="0.5" value="3"><span id="speedv">3.0</span></label>
     <label class="row"><span>싱크 조절</span><input id="offset" type="range" min="-150" max="150" step="5" value="0"><span id="offsetv">0ms</span></label>
     <label class="chk"><input id="keysnd" type="checkbox" checked> 키음: 노트를 치면 멜로디가 연주돼요</label>
@@ -220,6 +224,10 @@ window.addEventListener('error', function (e) {
    <li>메뉴의 <b>🏆 랭킹 보기</b>나 곡 아래 <b>🏆 순위 보기</b>. 유튜브 곡도 영상을 다시 불러오지 않고 곡 목록에서 골라 볼 수 있어요. 키·난이도는 "모든"으로 한꺼번에 볼 수 있어요</li>
    <li>닉네임마다 최고 점수 하나만 남아요. 난이도와 노트 속도도 같이 기록돼요. 실패한 판은 못 올려요</li>
    <li>유튜브 곡은 기기마다 노트가 조금 다를 수 있어요</li></ul></details>
+  <details><summary>🔊 소리 조절</summary>
+   <ul><li>메뉴와 일시정지 화면에서 <b>음악 소리</b>와 <b>타격음</b>을 따로 조절해요 (기억됨)</li>
+   <li>음악 소리는 곡, 키음, 내 음악, 유튜브 영상 소리에 모두 적용돼요</li>
+   <li>아이폰·아이패드는 유튜브 소리를 기기 볼륨 버튼으로 조절해요</li></ul></details>
   <details><summary>점수·HP·피버</summary>
    <ul><li>정확할수록 PERFECT &gt; GREAT &gt; GOOD. 100만 점 만점, S~D 랭크</li>
    <li>MISS마다 HP가 줄고 0이 되면 실패</li>
@@ -284,6 +292,11 @@ window.addEventListener('error', function (e) {
    <button id="retry1">처음부터 (R)</button>
    <button id="quit1">곡 선택으로 (Q)</button>
    <button id="helpbtn2">게임 설명</button>
+  </div>
+  <div class="pvol">
+    <label class="row"><span>음악 소리</span><input class="volm" type="range" min="0" max="100" step="5" value="80" aria-label="음악 소리"><span class="volmv">80</span></label>
+    <label class="row"><span>타격음</span><input class="volh" type="range" min="0" max="100" step="5" value="80" aria-label="타격음"><span class="volhv">80</span></label>
+    <p class="hint volios" hidden>아이폰·아이패드는 유튜브 영상 소리를 게임에서 조절할 수 없어요. 기기 옆 볼륨 버튼을 써 주세요.</p>
   </div>
  </div>
 </section>
@@ -826,7 +839,7 @@ function assignLanes(cand, K, beat, e8, nP, R){
 }
 
 /* ---------- 오디오 ---------- */
-let ac = null, master = null, bus = null, noiseBuf = null;
+let ac = null, master = null, musicG = null, hitG = null, bus = null, noiseBuf = null;
 function initAudio(){
   if (ac) return;
   ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -834,6 +847,10 @@ function initAudio(){
   comp.threshold.value = -14; comp.ratio.value = 4;
   master = ac.createGain(); master.gain.value = .8;
   master.connect(comp).connect(ac.destination);
+  // 소리 조절: 음악(곡·키음·내 음악)과 타격음을 따로
+  musicG = ac.createGain(); musicG.connect(master);
+  hitG = ac.createGain(); hitG.connect(master);
+  applyVol();
   noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -915,7 +932,7 @@ function warmSounds(list){
 }
 function makeBus(){
   if (!distCurve) distCurve = {hi: makeCurve(60), lo: makeCurve(12)};
-  const out = ac.createGain(); out.connect(master);
+  const out = ac.createGain(); out.connect(musicG);
   const chain = (curve, cut, vol) => {
     const inp = ac.createGain(), sh = ac.createWaveShaper(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), mid = ac.createBiquadFilter(), g = ac.createGain();
     sh.curve = curve; sh.oversample = LITE ? 'none' : '2x';
@@ -929,7 +946,7 @@ function makeBus(){
   if (!irBuf) irBuf = makeIR();
   const conv = ac.createConvolver(), wet = ac.createGain();
   conv.buffer = irBuf; wet.gain.value = .22;
-  out.connect(conv).connect(wet).connect(master);
+  out.connect(conv).connect(wet).connect(musicG);
   out.gtr = chain(distCurve.hi, 3800, .16);
   out.lead = chain(distCurve.lo, 4200, .2);
   return out;
@@ -1098,9 +1115,21 @@ function playEv(out, e, t){
       break;
   }
 }
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const volM = () => set.volMusic ?? 80, volH = () => set.volHit ?? 80;
+function applyVol(){
+  if (musicG) musicG.gain.value = Math.pow(volM() / 100, 1.5) * 1.25;
+  if (hitG) hitG.gain.value = Math.pow(volH() / 100, 1.5) * 1.25;
+  // 유튜브 영상 소리도 같은 음악 크기로 (1절 끝 소리 줄이기는 이 크기 기준)
+  if (ytPlayer && ytPlayer.setVolume) { try { if (G && G.yt) G.vol0 = volM(); if (!(G && G.yt && G.volNow !== undefined)) ytPlayer.setVolume(volM()); } catch(e) {} }
+  document.querySelectorAll('.volm').forEach(el => { el.value = volM(); });
+  document.querySelectorAll('.volh').forEach(el => { el.value = volH(); });
+  document.querySelectorAll('.volmv').forEach(el => { el.textContent = volM(); });
+  document.querySelectorAll('.volhv').forEach(el => { el.textContent = volH(); });
+}
 function hitSound(){
   if (!ac || !set.hitsnd) return;
-  noise(master, ac.currentTime, .035, 2500, 'bandpass', .5);
+  noise(hitG, ac.currentTime, .035, 2500, 'bandpass', .5);
 }
 
 /* ---------- 화면 ---------- */
@@ -1234,6 +1263,7 @@ async function loadYouTube(url, force){
     playerVars: {playsinline: 1, rel: 0, modestbranding: 1},
     events: {
       onReady: () => {
+        try { ytPlayer.setVolume(volM()); } catch(e) {}
         const dur = ytPlayer.getDuration() || 180, title = (ytPlayer.getVideoData && ytPlayer.getVideoData().title) || ('유튜브 ' + id);
         const S = {id: 'yt:' + id, vid: id, yt: true, name: title, mood: '유튜브', bpm: '-', levels: [1, 1, 1], charts: {}, col: ['#ff0033', '#f1fbf6']};
         S.built = {ev: [], leads: [], barType: [], barKt: [], beat: .5, e8: .25, bar: 2, pitches: [], nP: 11, len: dur};
@@ -1528,11 +1558,11 @@ function startGame(){
   G = {S, M, K:set.K, keys:KEYMAPS[set.K], notes, lanes, ptr:new Array(set.K).fill(0), hold:new Array(set.K).fill(null),
        drawFrom: 0, total, keyE: new Set(notes.filter(n => n.snd && n.snd.e !== undefined).map(n => n.snd.e)), sum:0, combo:0, maxCombo:0, cnt:{perfect:0, great:0, good:0, miss:0}, evI:0,
        start: ac.currentTime + 3.2, lat: ac.outputLatency || ac.baseLatency || 0, lastEnd, endAt: lastEnd + 1.5, life: 100, hurt: 0};
-  if (S.yt) { const cut = ytCut(S); G.cut = cut; G.lastEnd = Math.min(lastEnd, cut); G.endAt = cut + .8; G.vol0 = (ytPlayer.getVolume && ytPlayer.getVolume()) || 100; if (ytPlayer.setVolume) ytPlayer.setVolume(G.vol0); }
+  if (S.yt) { const cut = ytCut(S); G.cut = cut; G.lastEnd = Math.min(lastEnd, cut); G.endAt = cut + .8; G.vol0 = volM(); G.volNow = undefined; if (ytPlayer.setVolume) ytPlayer.setVolume(G.vol0); }
   pressed = new Array(set.K).fill(false); beam = new Array(set.K).fill(0); fx = []; pop = null;
   clock.off = null; clock.last = -1e9;
   if (S.yt) { G.yt = true; ytc.off = null; ytc.last = 0; ytPlayer.seekTo(0, true); ytPlayer.pauseVideo(); G.ytWait = performance.now() / 1000 + 3.2; } // 3초 세고 나서 영상 재생
-  if (S.custom) { const src = ac.createBufferSource(); src.buffer = S.buf; src.connect(master); src.start(G.start); G.src = src; }
+  if (S.custom) { const src = ac.createBufferSource(); src.buffer = S.buf; src.connect(musicG); src.start(G.start); G.src = src; }
   show(null); state = 'play';
 }
 
@@ -2306,6 +2336,10 @@ $('keysnd').addEventListener('change', e => { set.keysnd = e.target.checked; sav
 $('lite').addEventListener('change', e => { set.lite = e.target.checked; save(); resize(); });
 $('fps').addEventListener('change', e => { set.fps = e.target.checked; save(); });
 $('start').addEventListener('click', startGame);
+document.querySelectorAll('.volm').forEach(el => el.addEventListener('input', e => { set.volMusic = +e.target.value; applyVol(); save(); }));
+document.querySelectorAll('.volh').forEach(el => el.addEventListener('input', e => { set.volHit = +e.target.value; applyVol(); save(); if (e.target.closest('#menu')) { initAudio(); hitSound(); } }));
+document.querySelectorAll('.volios').forEach(el => el.hidden = !isIOS);
+applyVol();
 $('ytload').addEventListener('click', () => loadYouTube($('yturl').value, true));
 // 링크를 붙여 넣으면 불러오기 버튼 없이 바로 불러오고 자동 생성까지 시작합니다
 let ytAutoT = 0;
@@ -2314,7 +2348,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 20:30';
+const BUILD = 'v2026-12-31 20:40';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });

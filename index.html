@@ -124,7 +124,7 @@ button:active{transform:scale(.95)}
 .rklist li::before{content:counter(rk);width:24px;font-weight:800;color:var(--dim);text-align:right}
 .rklist li:nth-child(1)::before{color:#ffd54a}.rklist li:nth-child(2)::before{color:#cfd8dc}.rklist li:nth-child(3)::before{color:#e0a06a}
 .rklist li.me{background:color-mix(in srgb,var(--lime) 18%,transparent)}
-.rklist b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rklist small{color:var(--dim)}
+.rklist b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rklist .rkinfo{display:block;font-weight:500;font-size:12px}.rklist small{color:var(--dim)}
 #board h2{margin:0 0 10px}#board .seg{margin-bottom:8px}
 .card .btns{display:grid;gap:10px;margin-top:20px}
 .card .btns button{min-height:52px;border-radius:16px;background:var(--deep);border:2px solid var(--line);font-weight:700;font-size:17px}
@@ -217,7 +217,7 @@ window.addEventListener('error', function (e) {
   <details><summary>🏆 온라인 랭킹</summary>
    <ul><li>판이 끝나면 닉네임을 쓰고 <b>랭킹 등록</b>. 게임을 연 친구 모두가 같은 순위표를 봐요</li>
    <li>곡 아래 <b>🏆 순위 보기</b>로 키 모드·난이도별 순위를 볼 수 있어요</li>
-   <li>닉네임마다 최고 점수 하나만 남아요. 실패한 판은 못 올려요</li>
+   <li>닉네임마다 최고 점수 하나만 남아요. 난이도와 노트 속도도 같이 기록돼요. 실패한 판은 못 올려요</li>
    <li>처음 등록하면 <b>우리 랭킹 방</b>이 생겨요. 메뉴 맨 아래 <b>🔗 친구에게 링크 보내기</b>로 보내야 친구도 같은 표를 봐요</li>
    <li>유튜브 곡은 기기마다 노트가 조금 다를 수 있어요</li></ul></details>
   <details><summary>점수·HP·피버</summary>
@@ -232,7 +232,7 @@ window.addEventListener('error', function (e) {
    <ul><li><b>📺 유튜브로 하기 열기</b> → 링크를 붙여 넣기만 하면 바로 자동 생성이 시작돼요 (불러오기 버튼은 다시 시작할 때만)</li>
    <li>불러오자마자 노트가 생겨서 <b>▶ 쉬움·보통·어려움</b>을 바로 누를 수 있어요 (처음엔 박자를 추측한 노트)</li>
    <li>마이크를 허용하면 메뉴 화면 그대로 뒤에서 영상 소리를 16초 듣고 박자를 자동으로 맞춰요. 키를 누를 필요 없어요. 스피커 소리를 크게, 이어폰은 빼기</li>
-   <li>기본은 <b>⏱ 1절만</b>(약 1분 30초, 마디 끝에서 소리가 줄며 끝나요). 곡 아래 버튼으로 <b>전체 곡</b>과 바꿀 수 있고, 순위표는 따로예요</li>
+   <li>기본은 <b>⏱ 1절만</b>(약 1분 30초, 마디 끝에서 소리가 줄며 끝나요). 곡 아래 버튼으로 <b>전체 곡</b>과 바꿀 수 있고, <b>끝 앞당기기/늦추기</b>로 곡마다 끝나는 곳을 한 마디씩 옮길 수 있어요(기억됨). 순위표는 따로예요</li>
    <li>노트는 멜로디가 아니라 <b>박자</b>를 따라가요. 안 맞으면 곡 아래 <b>세부 조정</b>에서 빠르기 ×2/½, 노트 일찍/늦게, 다시 듣기, 박자 치기, 직접 만들기를 쓸 수 있어요</li></ul></details>
   <details><summary>유튜브 곡 직접 만들기</summary>
    <ul><li>곡 아래 <b>세부 조정 → ● 직접 만들기</b>를 누르고 노래에 맞춰 칸을 치기 (길게 누르면 롱노트)</li>
@@ -1297,10 +1297,18 @@ function fitTaps(ts){
 function ytCut(S){
   const len = S.built.len;
   if (set.ytFull || len <= 110) return len;
-  const A = getYtAutoInfo(S);
-  let cut = 90;
-  if (A && A.beat > 0) { const bar = A.beat * 4; cut = A.t0 + Math.max(1, Math.round((90 - A.t0) / bar)) * bar; }
-  return Math.min(len, cut);
+  const A = getYtAutoInfo(S), want = 90 + ytCutAdj(S);
+  let cut = want;
+  if (A && A.beat > 0) { const bar = A.beat * 4; cut = A.t0 + Math.max(1, Math.round((want - A.t0) / bar)) * bar; }
+  return clamp(cut, 20, len);
+}
+// 곡마다 끝나는 곳 조절 (초, 이 기기에 기억). 마디 단위로 붙습니다
+function ytCutAdj(S){ try { return +(localStorage.getItem('bitlane:ytcut:' + S.vid) || 0); } catch(e) { return 0; } }
+function ytCutMove(S, dir){
+  const A = getYtAutoInfo(S), step = A && A.beat > 0 ? A.beat * 4 : 5;
+  const now = ytCut(S), target = clamp(now + dir * step, 20, S.built.len);
+  try { localStorage.setItem('bitlane:ytcut:' + S.vid, String(Math.round((target - 90) * 100) / 100)); } catch(e) {}
+  S.charts = {};
 }
 const ytShort = S => S.yt && ytCut(S) < S.built.len;
 function getYtAuto(S, diff, K){
@@ -1694,7 +1702,7 @@ async function rankCreate(){
   RANK_ID = id; try { localStorage.setItem('bitlane:rank', id); } catch(e) {}
   return id;
 }
-const rankKey = (S, K, d) => `${S.id}${ytShort(S) ? ':v1' : ''}|${K}|${d}`; // 1절만/전체 곡은 순위표가 따로
+const rankKey = (S, K, d) => `${S.id}${ytShort(S) ? ':v1' + (ytCutAdj(S) ? 'c' + Math.round(ytCut(S)) : '') : ''}|${K}|${d}`; // 1절만/전체 곡은 순위표가 따로
 let rankCache = null, rankCacheAt = 0, lastRun = null;
 async function rankGet(fresh){
   if (!RANK_ID) throw Object.assign(new Error('no room'), {noRoom: true});
@@ -1719,12 +1727,16 @@ async function rankSubmit(key, e){
 }
 function rankHTML(list, me){
   if (!list || !list.length) return '<li><small>아직 아무도 없어요. 첫 기록을 남겨 보세요!</small></li>';
-  return list.slice(0, 30).map(x => `<li class="${x.n === me ? 'me' : ''}"><b>${esc(x.n)}</b><span>${(+x.s).toLocaleString('ko-KR')}</span><small>${esc(x.r || '')}</small></li>`).join('');
+  return list.slice(0, 30).map(x => {
+    // 난이도·속도는 이 기능 이후 기록에만 있어요 (예전 기록은 빈칸)
+    const info = [x.d !== undefined ? DIFFS[x.d] : '', x.sp !== undefined ? '속도 ' + (+x.sp).toFixed(1) : ''].filter(Boolean).join(' · ');
+    return `<li class="${x.n === me ? 'me' : ''}"><b>${esc(x.n)}${info ? `<small class="rkinfo">${esc(info)}</small>` : ''}</b><span>${(+x.s).toLocaleString('ko-KR')}</span><small>${esc(x.r || '')}</small></li>`;
+  }).join('');
 }
 const nickOk = n => n.replace(/\s+/g, ' ').trim().slice(0, 12);
 async function rankAfter(failed, s){
   const S = G.S, key = rankKey(S, G.K, set.diff);
-  lastRun = failed ? null : {key, s, r: rankOf(s), c: G.cnt.miss === 0 ? (G.cnt.good + G.cnt.great === 0 ? 'AP' : 'FC') : ''};
+  lastRun = failed ? null : {key, s, d: set.diff, sp: +set.speed, r: rankOf(s), c: G.cnt.miss === 0 ? (G.cnt.good + G.cnt.great === 0 ? 'AP' : 'FC') : ''};
   $('rknick').value = set.nick || '';
   $('rksend').disabled = failed;
   $('rkmsg').textContent = failed ? '실패한 판은 랭킹에 올릴 수 없어요.' : (S.yt ? '유튜브 곡은 기기마다 노트가 조금 다를 수 있어요. ' : '') + '닉네임을 쓰고 랭킹 등록을 누르세요.';
@@ -1741,7 +1753,7 @@ $('rksend').addEventListener('click', async () => {
   let made = false;
   if (!RANK_ID) { try { await rankCreate(); made = true; } catch(e) { $('rkmsg').textContent = '랭킹 방을 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; $('rksend').disabled = false; return; } }
   try {
-    const res = await rankSubmit(lastRun.key, {n, s: lastRun.s, r: lastRun.r + (lastRun.c ? ' ' + lastRun.c : ''), ts: Date.now()});
+    const res = await rankSubmit(lastRun.key, {n, s: lastRun.s, d: lastRun.d, sp: lastRun.sp, r: lastRun.r + (lastRun.c ? ' ' + lastRun.c : ''), ts: Date.now()});
     const pos = res.list.findIndex(x => x.n === n) + 1;
     $('rkmsg').textContent = (made ? '우리 랭킹 방을 새로 만들었어요! 메뉴 맨 아래 🔗 친구에게 링크 보내기로 링크를 보내야 친구도 같은 순위표를 봐요. ' : '') + (res.kept ? `${n}님의 예전 기록(${res.kept.s.toLocaleString('ko-KR')})이 더 높아서 그대로 뒀어요. 지금 ${pos}등이에요.` : `등록했어요! ${n}님은 ${pos}등이에요.`);
     $('rklist').innerHTML = rankHTML(res.list, n);
@@ -2238,7 +2250,7 @@ function renderMenu(){
       <span><strong>${esc(S.name)}</strong><small>유튜브 · ${A ? (A.by === 'guess' ? '박자 추측(안 맞을 수 있음)' : '자동 BPM ' + Math.round(A.bpm)) : '자동 생성 중'} · <span style="white-space:nowrap">${fmtLen(S.built.len)}</span></small></span>
       <em>유튜브<b>자동 채보</b></em></button>
       <div class="seg">${DIFFS.map((nm, k) => `<button class="${'enh'[k]}" data-s="${i}" data-play="${k}"${A ? '' : ' disabled'}>▶ ${nm}<small>${A ? '노트 ' + getYtAuto(S, k, set.K).filter(n => (n.end || n.t) <= ytCut(S) - .3).length : '자동 생성 중'}</small></button>`).join('')}</div>
-      <div class="seg adj">${S.built.len > 110 ? `<button data-s="${i}" data-ytlen="1" aria-pressed="${!set.ytFull}">⏱ ${set.ytFull ? '전체 곡 ' + fmtLen(S.built.len) : '1절만 ' + fmtLen(ytCut(S))}<small>눌러서 바꾸기</small></button>` : ''}<button data-s="${i}" data-rank="1">🏆 순위 보기</button></div>
+      <div class="seg adj">${S.built.len > 110 ? `<button data-s="${i}" data-ytlen="1" aria-pressed="${!set.ytFull}">⏱ ${set.ytFull ? '전체 곡 ' + fmtLen(S.built.len) : '1절만 ' + fmtLen(ytCut(S))}<small>눌러서 바꾸기</small></button>${set.ytFull ? '' : `<button data-s="${i}" data-ytcut="-1">끝 앞당기기</button><button data-s="${i}" data-ytcut="1">끝 늦추기</button>`}` : ''}<button data-s="${i}" data-rank="1">🏆 순위 보기</button></div>
       <details class="ytmore"${ytMoreOpen ? ' open' : ''}><summary>세부 조정 (노트가 안 맞을 때)</summary>
       ${A ? `<div class="seg adj"><button data-s="${i}" data-adj="x2">빠르기 ×2</button><button data-s="${i}" data-adj="x½">빠르기 ½</button><button data-s="${i}" data-adj="b-">BPM −</button><button data-s="${i}" data-adj="b+">BPM +</button><button data-s="${i}" data-adj="o-">노트 일찍</button><button data-s="${i}" data-adj="o+">노트 늦게</button><button data-s="${i}" data-adj="h">반 박 밀기</button></div>` : ''}
       <div class="seg adj"><button data-s="${i}" data-rec="mic">🎤 다시 듣기</button><button data-s="${i}" data-rec="tap">✋ 박자 치기</button><button data-s="${i}" data-rec="make">● 직접 만들기</button><button data-s="${i}" data-play="my"${n ? '' : ' disabled'}>▶ 내 채보${n ? ' ' + n : ''}</button></div>
@@ -2267,6 +2279,7 @@ $('songs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   set.song = +b.dataset.s;
   if (b.dataset.rank) { openBoard(set.song); return; }
+  if (b.dataset.ytcut) { const S = SONGS[set.song]; ytCutMove(S, +b.dataset.ytcut); $('ytmsg').textContent = `이 곡은 ${fmtLen(ytCut(S))}에 끝나요.`; renderMenu(); return; }
   if (b.dataset.ytlen) { set.ytFull = !set.ytFull; SONGS[set.song].charts = {}; renderMenu(); return; }
   if (b.dataset.rec) { set.diff = 1; b.dataset.rec === 'mic' ? startMic() : startRec(b.dataset.rec); return; }
   if (b.dataset.adj) { adjAuto(b.dataset.adj); return; }
@@ -2290,7 +2303,7 @@ $('yturl').addEventListener('input', () => {
   ytAutoT = setTimeout(() => { const v = $('yturl').value; if (ytId(v)) loadYouTube(v); }, 350);
 });
 // 게임 버전 (고칠 때마다 바뀜)
-const BUILD = 'v2026-12-31 19:45';
+const BUILD = 'v2026-12-31 19:55';
 document.querySelectorAll('.verbadge').forEach(el => el.textContent = BUILD);
 $('songs').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ytmore')) ytMoreOpen = e.target.open; }, true);
 $('yttoggle').addEventListener('click', () => { ytSecShow(!set.ytOpen); save(); });
